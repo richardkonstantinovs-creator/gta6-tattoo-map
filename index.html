@@ -246,55 +246,103 @@
   body.places #rail { transform: translateY(115%); opacity: 0; pointer-events: none; }
 
   /* ============ РЕЖИМ «ГДЕ Я БЫЛ» ============ */
-  #placeBar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--bot) + 14px); z-index: 15; border-radius: 28px; padding: 14px;
-    box-shadow: 0 18px 44px rgba(0,0,0,.5); transform: translateY(130%); opacity: 0; transition: transform .6s var(--ease), opacity .4s; }
+  /* Нижняя панель: тёмное «стекло» с тонкой градиентной рамкой и мягким свечением */
+  #placeBar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--bot) + 14px); z-index: 15; border-radius: 30px; padding: 14px;
+    background: linear-gradient(180deg, rgba(30,24,42,.88), rgba(14,11,20,.92)) padding-box,
+                linear-gradient(140deg, rgba(255,95,162,.7), rgba(255,255,255,.08) 35%, rgba(255,255,255,.04) 65%, rgba(94,240,224,.55)) border-box;
+    border: 1px solid transparent; backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 40px rgba(255,95,162,.12), inset 0 1px 0 rgba(255,255,255,.08);
+    transform: translateY(130%); opacity: 0; transition: transform .6s var(--ease), opacity .4s; }
   body.places #placeBar { transform: none; opacity: 1; }
-  .pHead { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; }
-  .ring { position: relative; width: 58px; height: 58px; flex: none; }
-  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .pHead { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+  .emb { width: 46px; height: 52px; flex: none; filter: drop-shadow(0 6px 14px rgba(255,95,162,.35)); }
+  .embSvg { width: 100%; height: 100%; display: block; }
+  .ring { position: relative; width: 56px; height: 56px; flex: none; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); filter: drop-shadow(0 0 6px rgba(53,224,138,.45)); }
   .ring circle { fill: none; stroke-width: 6; }
-  .ring .bg { stroke: rgba(255,255,255,.1); }
-  .ring .fg { stroke: url(#rg); stroke-linecap: round; transition: stroke-dashoffset .8s var(--ease); }
-  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 400; font-size: 15px; }
+  .ring .bg { stroke: rgba(255,255,255,.08); }
+  .ring .fg { stroke: url(#rg); stroke-linecap: round; transition: stroke-dashoffset 1s var(--ease); }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 400; font-size: 14px; }
   .pt { flex: 1; min-width: 0; }
   .pt small { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .pt b { display: block; margin: 2px 0 1px; font-family: var(--display); font-weight: 400; font-size: 27px; line-height: 1; }
-  .pt b span { font-size: 16px; color: var(--muted); }
-  .pt .nx { display: block; font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .chev { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); font-size: 12px; }
-  .pActs { display: flex; gap: 8px; margin-top: 12px; }
-  .legend { display: flex; gap: 14px; justify-content: center; margin-top: 10px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .pt b { display: block; margin: 2px 0 5px; font-family: var(--display); font-weight: 400; font-size: 27px; line-height: 1; }
+  .pt b span { font-size: 15px; color: var(--muted); }
+  .xp { display: block; height: 4px; border-radius: 2px; background: rgba(255,255,255,.09); overflow: hidden; }
+  .xp i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--sunset); box-shadow: 0 0 10px rgba(255,95,162,.8); transition: width 1s var(--ease); }
+  .pt .nx { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pActs { display: flex; gap: 8px; margin-top: 14px; }
+  .gl { display: inline-block; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.25); } }
+  .legend { display: flex; gap: 14px; justify-content: center; margin-top: 11px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .legend .warn { color: #ffcf6b; }
   .bcard { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); animation: up .4s var(--ease) both; }
-  .bcard .kick { color: var(--teal); }
-  .bcard h3 { margin: 6px 0 4px; font-family: var(--display); font-weight: 400; font-size: 25px; line-height: 1; text-transform: uppercase; }
+  .bkick { display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+  .bkick .zbar { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .bkick .zbar i { display: block; height: 100%; background: linear-gradient(90deg, #35e08a, #5ef0e0); transition: width .8s var(--ease); }
+  .bcard h3 { margin: 8px 0 5px; font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; text-transform: uppercase; }
   .bcard .mt { color: var(--muted); font-size: 12.5px; font-weight: 600; }
-  .bcard .acts { display: flex; gap: 8px; margin-top: 12px; }
-  .bigBtn { flex: 1; height: 50px; border-radius: 16px; font-size: 15px; font-weight: 800; background: var(--sunset); color: #2a0b1f; box-shadow: 0 8px 22px rgba(255,95,162,.35); }
-  .bigBtn.done { background: rgba(53,224,138,.14); color: #35e08a; border: 1.5px solid rgba(53,224,138,.5); box-shadow: none; }
-  .ghost { min-width: 50px; height: 50px; padding: 0 14px; border-radius: 16px; background: rgba(255,255,255,.08); display: grid; place-items: center; font-weight: 700; font-size: 13.5px; }
+  .bcard .mt .ok { color: #35e08a; } .bcard .mt .todo { color: #ff7ab5; }
+  .bcard .acts { display: flex; gap: 8px; margin-top: 13px; }
+  /* Главная кнопка: градиент + бегущий блик */
+  .bigBtn { position: relative; overflow: hidden; flex: 1; height: 52px; border-radius: 17px; font-size: 15px; font-weight: 800; background: var(--sunset); color: #2a0b1f;
+    box-shadow: 0 10px 26px rgba(255,95,162,.4), inset 0 1px 0 rgba(255,255,255,.45); }
+  .bigBtn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); animation: shine 3.2s ease-in-out infinite; }
+  @keyframes shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+  .bigBtn.done { background: rgba(53,224,138,.12); color: #35e08a; border: 1.5px solid rgba(53,224,138,.5); box-shadow: 0 0 22px rgba(53,224,138,.18); }
+  .bigBtn.done::after { display: none; }
+  .ghost { min-width: 52px; height: 52px; padding: 0 14px; border-radius: 17px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08); display: grid; place-items: center; font-weight: 700; font-size: 13.5px; }
 
-  /* Список районов и званий */
-  #zonesSheet { position: fixed; inset: 0; z-index: 35; background: rgba(11,10,16,.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-    opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); overflow-y: auto; padding: calc(var(--top) + 18px) 18px calc(var(--bot) + 30px); }
+  /* Экран прогресса */
+  #zonesSheet { position: fixed; inset: 0; z-index: 35; overflow-y: auto; padding: calc(var(--top) + 18px) 18px calc(var(--bot) + 36px);
+    background: radial-gradient(120% 60% at 50% 0%, rgba(255,95,162,.28), transparent 60%), radial-gradient(90% 50% at 100% 30%, rgba(94,240,224,.12), transparent 60%), rgba(10,8,15,.96);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); }
   #zonesSheet.open { opacity: 1; pointer-events: auto; }
-  .zsHead { display: flex; justify-content: space-between; align-items: center; }
-  .zsHead h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; text-transform: uppercase; }
-  .ranks { display: flex; gap: 8px; overflow-x: auto; margin: 16px -18px 6px; padding: 0 18px 4px; scrollbar-width: none; }
-  .ranks::-webkit-scrollbar { display: none; }
-  .rank { flex: none; width: 112px; padding: 12px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
-  .rank b { display: block; font-size: 13px; line-height: 1.15; }
-  .rank small { color: var(--muted); font-size: 11px; font-weight: 600; }
-  .rank.got { background: linear-gradient(160deg, rgba(255,95,162,.25), rgba(255,138,76,.12)); border-color: rgba(255,95,162,.5); }
-  .rank.got b::before { content: "★ "; color: var(--gold); }
-  .zl { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 4px; text-align: left; border-bottom: 1px solid var(--line); animation: up .4s var(--ease) both; }
-  .zl .m { flex: 1; min-width: 0; }
-  .zl b { display: block; font-size: 15px; }
-  .zl .bar2 { height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); margin-top: 7px; overflow: hidden; }
-  .zl .bar2 i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #35e08a, #5ef0e0); }
-  .zl .n { font-family: var(--display); font-size: 17px; color: var(--muted); }
-  .zl.full .n { color: #35e08a; }
-  .zl.full b::after { content: " ✓"; color: #35e08a; }
+  #zonesSheet.open .pHero { animation: up .6s var(--ease) both; }
+  .pHero { text-align: center; padding: 14px 0 6px; }
+  .pEmbBig { width: 110px; height: 124px; margin: 0 auto; filter: drop-shadow(0 14px 34px rgba(255,95,162,.55)); animation: float 4s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-6px); } }
+  .pKick { margin-top: 12px; font-size: 11px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+  .pHero h2 { margin: 4px 0 0; font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1; text-transform: uppercase; background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .pBig { margin-top: 10px; } .pBig b { font-family: var(--display); font-weight: 400; font-size: 30px; } .pBig span { color: var(--muted); font-weight: 600; font-size: 13px; margin-left: 4px; }
+  .pBar { height: 8px; border-radius: 4px; margin: 12px 8px 0; background: rgba(255,255,255,.08); overflow: hidden; }
+  .pBar i { display: block; height: 100%; min-width: 8px; border-radius: 4px; background: linear-gradient(90deg, #35e08a, #5ef0e0); box-shadow: 0 0 14px rgba(53,224,138,.7); }
+  .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 20px 0 8px; }
+  .stats3 div { padding: 13px 8px; border-radius: 18px; text-align: center; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+  .stats3 b { display: block; font-family: var(--display); font-weight: 400; font-size: 24px; } .stats3 b small { font-size: 13px; color: var(--muted); }
+  .stats3 span { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .ladder { display: flex; gap: 8px; overflow-x: auto; margin: 10px -18px 6px; padding: 4px 18px 8px; scrollbar-width: none; }
+  .ladder::-webkit-scrollbar { display: none; }
+  .lr { flex: none; width: 92px; padding: 12px 8px 10px; border-radius: 20px; text-align: center; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+  .lr .le { width: 44px; height: 50px; margin: 0 auto 8px; }
+  .lr b { display: block; font-size: 12px; line-height: 1.15; min-height: 28px; } .lr small { color: var(--muted); font-size: 11px; font-weight: 700; }
+  .lr:not(.got) { opacity: .6; }
+  .lr.got { background: linear-gradient(170deg, rgba(255,95,162,.18), rgba(255,255,255,.03)); }
+  .lr.cur { border-color: rgba(255,95,162,.8); box-shadow: 0 0 24px rgba(255,95,162,.3); }
+  .zgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .zc { display: flex; align-items: center; gap: 10px; padding: 11px; border-radius: 18px; text-align: left; background: rgba(255,255,255,.05); border: 1px solid var(--line); animation: up .4s var(--ease) both; }
+  .zc .m { min-width: 0; } .zc b { display: block; font-size: 13px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zc small { color: var(--muted); font-size: 11.5px; font-weight: 700; }
+  .zc.full { background: linear-gradient(150deg, rgba(53,224,138,.22), rgba(94,240,224,.06)); border-color: rgba(53,224,138,.5); } .zc.full small { color: #35e08a; }
+  .mini { width: 36px; height: 36px; flex: none; transform: rotate(-90deg); }
+  .mini circle { fill: none; stroke-width: 4; } .mini .bg { stroke: rgba(255,255,255,.1); } .mini .fg { stroke: #35e08a; stroke-linecap: round; }
+  .backup { padding: 14px; border-radius: 20px; background: rgba(255,255,255,.05); border: 1px solid var(--line); margin-top: 10px; }
+  .backup p { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.45; } .backup .bigBtn { width: 100%; }
+
+  /* Поздравление: новое звание / закрыт район */
+  #celeb { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; padding: 30px; background: radial-gradient(circle at 50% 42%, rgba(255,95,162,.35), rgba(8,6,12,.9) 65%);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity .35s; }
+  #celeb.open { opacity: 1; pointer-events: auto; }
+  .cIn { text-align: center; max-width: 320px; }
+  #celeb.open .cEmb { animation: pop .8s cubic-bezier(.2,1.6,.4,1) both; }
+  #celeb.open .cIn > :not(.cEmb) { animation: up .5s .25s var(--ease) both; }
+  @keyframes pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .cEmb { width: 150px; height: 168px; margin: 0 auto; filter: drop-shadow(0 0 40px rgba(255,200,120,.6)); }
+  .cDone { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; font-size: 70px; font-weight: 900; color: #fff; background: linear-gradient(140deg, #5ef0e0, #16a865); box-shadow: 0 0 60px rgba(53,224,138,.7); }
+  .cKick { margin-top: 20px; font-size: 12px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; color: #ffd36b; }
+  .cIn h2 { margin: 6px 0 6px; font-family: var(--display); font-weight: 400; font-size: 46px; line-height: 1; text-transform: uppercase; }
+  .cIn p { margin: 0 0 24px; color: rgba(255,255,255,.7); font-size: 14px; }
+  .cIn .bigBtn { width: 100%; }
   #fx { position: fixed; inset: 0; z-index: 70; pointer-events: none; width: 100%; height: 100%; }
   .toast { position: fixed; left: 50%; top: calc(var(--top) + 122px); z-index: 60; transform: translate(-50%, -10px); opacity: 0; padding: 10px 16px; border-radius: 999px;
     background: #35e08a; color: #06281a; font-weight: 800; font-size: 13.5px; transition: all .4s var(--ease); pointer-events: none; white-space: nowrap; }
@@ -338,17 +386,20 @@
 
 <div class="modeSw glass" id="modeSw"><span class="knob"></span><button data-m="tattoo" class="on">Tattoo shops</button><button data-m="places">Places visited</button></div>
 
-<div id="placeBar" class="glass">
+<div id="placeBar">
   <button class="pHead" id="pHead">
+    <span class="emb" id="pEmb"></span>
+    <span class="pt"><small id="pRank">Rookie</small>
+      <b><em id="pN">0</em> <span>/ <span id="pT"></span></span></b>
+      <span class="xp"><i id="pXp"></i></span><span class="nx" id="pNext"></span></span>
     <span class="ring"><svg viewBox="0 0 64 64"><defs><linearGradient id="rg"><stop offset="0" stop-color="#35e08a"/><stop offset="1" stop-color="#5ef0e0"/></linearGradient></defs>
       <circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" id="pRing" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"/></svg><b id="pP">0%</b></span>
-    <span class="pt"><small id="pRank">Rookie</small><b><em id="pN" style="font-style:normal">0</em> <span>/ <span id="pT"></span></span></b><span class="nx" id="pNext"></span></span>
-    <span class="chev">▲</span>
   </button>
   <div id="pCard"></div>
   <a class="attr" href="https://map.gtadb.org" target="_blank" rel="noopener">Map & buildings: GTADB · CC BY 4.0</a>
 </div>
 <div id="zonesSheet"></div>
+<div id="celeb"></div>
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
@@ -373,9 +424,9 @@
   <div id="results"></div>
 </div>
 
-<script src="tattoos.js?v=8"></script>
-<script src="places.js?v=8"></script>
-<script src="data.js?v=8"></script>
+<script src="tattoos.js?v=9"></script>
+<script src="places.js?v=9"></script>
+<script src="data.js?v=9"></script>
 <script>
 ZONES["?"] = "Body part unknown";
 const $ = (s) => document.querySelector(s);
@@ -865,10 +916,55 @@ function buildingAt(wx, wy) {
   return best;
 }
 
-// Посещённые дома хранятся только на этом телефоне (localStorage)
-const KEYS = new Set(B.map((b) => b.key));
-const visited = new Set(JSON.parse(localStorage.getItem("ink.visited") || "[]").filter((k) => KEYS.has(k)));
-const saveVisited = () => localStorage.setItem("ink.visited", JSON.stringify([...visited]));
+/* ---------- СОХРАНЕНИЕ ПРОГРЕССА ----------
+   Пишем сразу в три места на устройстве (localStorage, IndexedDB, cookie) и при запуске объединяем —
+   если браузер очистит одно хранилище, прогресс восстановится из другого.
+   Плюс «ссылка-бэкап»: прогресс упакован в ссылку (1 бит на дом) — её можно сохранить или открыть на другом телефоне. */
+const IDX = new Map(B.map((b, i) => [b.key, i]));
+function packBits(set) {
+  const bytes = new Uint8Array(Math.ceil(B.length / 8));
+  set.forEach((k) => { const i = IDX.get(k); if (i != null) bytes[i >> 3] |= 1 << (i & 7); });
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function unpackBits(code) {
+  try {
+    const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/")), out = [];
+    for (let i = 0; i < B.length; i++) if (bin.charCodeAt(i >> 3) & (1 << (i & 7))) out.push(B[i].key);
+    return out;
+  } catch (e) { return []; }
+}
+const safe = (f, d) => { try { return f(); } catch (e) { return d; } };
+const COOKIE = "inkp", COOKIE_PATH = location.pathname.replace(/[^/]*$/, "");
+const visited = new Set();
+const addKeys = (keys) => { let n = 0; keys.forEach((k) => { if (IDX.has(k) && !visited.has(k)) { visited.add(k); n++; } }); return n; };
+// 1) localStorage  2) cookie  3) ссылка-бэкап ?p=…
+addKeys(safe(() => JSON.parse(localStorage.getItem("ink.visited") || "[]"), []));
+addKeys(unpackBits(safe(() => (document.cookie.match(/(?:^|; )inkp=([^;]*)/) || [])[1] || "", "")));
+const fromLink = new URLSearchParams(location.search).get("p");
+const restored = fromLink ? addKeys(unpackBits(fromLink)) : 0;
+// 4) IndexedDB — асинхронно, докидываем, если там есть то, чего нет в остальных
+let idb = null;
+safe(() => {
+  const rq = indexedDB.open("ink", 1);
+  rq.onupgradeneeded = () => rq.result.createObjectStore("kv");
+  rq.onsuccess = () => {
+    idb = rq.result;
+    const g = idb.transaction("kv").objectStore("kv").get("visited");
+    g.onsuccess = () => { if (addKeys(g.result || [])) { drawCard(); drawBuildings(); } saveVisited(); };
+  };
+});
+function saveVisited() {
+  const arr = [...visited], code = packBits(visited);
+  safe(() => localStorage.setItem("ink.visited", JSON.stringify(arr)));
+  safe(() => (document.cookie = `${COOKIE}=${code}; max-age=31536000; path=${COOKIE_PATH}; SameSite=Lax`));
+  safe(() => idb && idb.transaction("kv", "readwrite").objectStore("kv").put(arr, "visited"));
+}
+// просим браузер не удалять наши данные при нехватке места
+safe(() => navigator.storage && navigator.storage.persist && navigator.storage.persist());
+// проверка: умеет ли браузер вообще хранить данные (в приватном режиме и некоторых встроенных браузерах — нет)
+const storageOK = safe(() => { localStorage.setItem("ink.t", "1"); return localStorage.getItem("ink.t") === "1"; }, false);
+if (restored || fromLink) { saveVisited(); history.replaceState(null, "", location.pathname + "#places"); }
+const backupLink = () => location.origin + location.pathname + "?p=" + packBits(visited) + "#places";
 let selB = null;
 
 // Зоны (районы) с прогрессом и звания — чтобы хотелось закрыть всю карту
@@ -877,10 +973,23 @@ const zDone = (z) => z.list.filter((b) => visited.has(b.key)).length;
 const RANKS = [[0, "Rookie"], [5, "Tourist"], [25, "Vice City Guest"], [75, "Explorer"], [150, "Local"], [300, "Leonida Insider"], [550, "Legend"], [B.length, "King of Leonida"]];
 const rankOf = (n) => RANKS.filter(([t]) => n >= t).pop();
 
+// Эмблема звания: щит с цветом уровня и римской цифрой
+const TIER = [["#9aa0b4", "#4d5163"], ["#5ef0e0", "#1f8a80"], ["#ff8fc0", "#c2306f"], ["#ffb07a", "#c2410c"], ["#ffe08a", "#c8901c"], ["#c4b0ff", "#6d3fd8"], ["#ff5fa2", "#ffd36b"], ["#fff6d0", "#ffc83d"]];
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+function emblem(tier, locked) {
+  const [c1, c2] = locked ? ["#3a3448", "#231f2e"] : TIER[tier], id = "e" + tier + (locked ? "l" : "") + Math.random().toString(36).slice(2, 6);
+  return `<svg viewBox="0 0 64 72" class="embSvg"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+    <path d="M32 2 60 12v22c0 18-12 30-28 36C16 64 4 52 4 34V12z" fill="url(#${id})" stroke="rgba(255,255,255,${locked ? .12 : .7})" stroke-width="2"/>
+    <path d="M32 9 53 16.5V34c0 13.5-8.6 23-21 28-12.4-5-21-14.5-21-28V16.5z" fill="none" stroke="rgba(255,255,255,${locked ? .06 : .35})" stroke-width="1.5"/>
+    <text x="32" y="42" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="${tier > 5 ? 17 : 21}" fill="${locked ? "#5c5670" : "#fff"}" style="paint-order:stroke" stroke="rgba(0,0,0,.25)" stroke-width="2">${locked ? "🔒" : ROMAN[tier]}</text></svg>`;
+}
+const tierOf = (n) => RANKS.filter(([t]) => n >= t).length - 1;
+
 /* Рисуем дома поверх карты (из draw()):
-   вблизи — контуры: розовые «ещё не был», зелёные с галочкой «был»;
-   издалека — точки; совсем издалека ещё и плашки районов «3/45». */
+   вблизи — «неоновые» контуры: розовые «ещё не был», зелёные со значком ✓ «был»;
+   издалека — светящиеся точки; совсем издалека — плашки районов с полоской прогресса. */
 const drawBuildings = () => requestDraw();
+const bursts = []; // вспышки при отметке дома: {b, t0}
 function drawMarks() {
   if (mode !== "places") return;
   const S = cam.s, X = cam.x, Y = cam.y, W = innerWidth, H = innerHeight;
@@ -888,46 +997,73 @@ function drawMarks() {
   const path = (b) => { ctx.beginPath(); b.pts.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](x * S + X, y * S + Y)); ctx.closePath(); };
   ctx.lineJoin = "round";
   if (S >= 0.15) {
-    B.forEach((b) => {
-      if (!onScreen(b)) return;
-      const v = visited.has(b.key);
+    const vis = B.filter(onScreen);
+    // 1) непосещённые: широкая полупрозрачная обводка (свечение) + тонкая яркая
+    vis.forEach((b) => { if (visited.has(b.key)) return; path(b); ctx.fillStyle = "rgba(255,95,162,.30)"; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = "rgba(255,95,162,.28)"; ctx.stroke(); ctx.lineWidth = 1.8; ctx.strokeStyle = "#ff7ab5"; ctx.stroke(); });
+    // 2) посещённые: зелёная заливка с градиентом + белая обводка + значок
+    vis.forEach((b) => {
+      if (!visited.has(b.key)) return;
       path(b);
-      ctx.fillStyle = v ? "rgba(53,224,138,.82)" : "rgba(255,95,162,.38)"; ctx.fill();
-      ctx.lineWidth = v ? 1.5 : 2; ctx.strokeStyle = v ? "#fff" : "#ff5fa2"; ctx.stroke();
-      const w = (b.box[2] - b.box[0]) * S;
-      if (v && w > 26) { ctx.fillStyle = "#fff"; ctx.font = `800 ${Math.min(22, w / 2.6)}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✓", b.cx * S + X, b.cy * S + Y); }
+      const g = ctx.createLinearGradient(b.box[0] * S + X, b.box[1] * S + Y, b.box[2] * S + X, b.box[3] * S + Y);
+      g.addColorStop(0, "rgba(94,240,224,.92)"); g.addColorStop(1, "rgba(53,224,138,.92)");
+      ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = "rgba(53,224,138,.3)"; ctx.stroke(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.stroke();
+      const w = Math.min((b.box[2] - b.box[0]) * S, (b.box[3] - b.box[1]) * S);
+      if (w > 22) {
+        const r = Math.min(13, w / 3.2), x = b.cx * S + X, y = b.cy * S + Y;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x - r * 0.45, y + r * 0.02); ctx.lineTo(x - r * 0.1, y + r * 0.38); ctx.lineTo(x + r * 0.5, y - r * 0.35);
+        ctx.lineWidth = Math.max(1.6, r / 4.5); ctx.lineCap = "round"; ctx.strokeStyle = "#16a865"; ctx.stroke(); ctx.lineCap = "butt";
+      }
     });
   } else {
-    const r = S < 0.04 ? 1.8 : 2.8;
+    const r = S < 0.04 ? 1.9 : 2.9;
     B.forEach((b) => {
       const x = b.cx * S + X, y = b.cy * S + Y;
       if (x < -5 || y < -5 || x > W + 5 || y > H + 5) return;
       const v = visited.has(b.key);
-      ctx.beginPath(); ctx.arc(x, y, v ? r + 0.8 : r, 0, 7);
-      ctx.fillStyle = v ? "#35e08a" : "#ff5fa2"; ctx.fill();
-      ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, (v ? r + 0.8 : r) * 2.2, 0, 7); ctx.fillStyle = v ? "rgba(53,224,138,.25)" : "rgba(255,95,162,.22)"; ctx.fill(); // свечение
+      ctx.beginPath(); ctx.arc(x, y, v ? r + 0.8 : r, 0, 7); ctx.fillStyle = v ? "#35e08a" : "#ff6fae"; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.stroke();
     });
-    // плашки районов: «Downtown 3/45», без наложений (сначала крупные районы)
     if (S < 0.12) {
       const taken = [];
-      ctx.font = "700 11px Inter, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
       [...Z].sort((a, b) => zDone(b) - zDone(a) || b.list.length - a.list.length).forEach((z) => {
-        const d = zDone(z), t = `${z.name}  ${d}/${z.list.length}`, w = ctx.measureText(t).width + 18, h = 22;
+        const d = zDone(z), full = d === z.list.length;
+        ctx.font = "800 11px Inter, sans-serif";
+        const t1 = z.name.toUpperCase(), t2 = `${d}/${z.list.length}`;
+        const w1 = ctx.measureText(t1).width; ctx.font = "700 9.5px Inter, sans-serif";
+        const w2 = ctx.measureText(full ? "✓ DONE" : t2).width; ctx.font = "800 11px Inter, sans-serif";
+        const w = w1 + w2 + 32, h = 32; // название + счётчик + отступы
         const x = z.cx * S + X - w / 2, y = z.cy * S + Y - h / 2;
-        if (x < 0 || y < 118 || x + w > W || y + h > H - 230) return; // не под шапкой и не под нижней карточкой
+        if (x < 0 || y < 118 || x + w > W || y + h > H - 250) return;
         if (taken.some((r) => x < r[0] + r[2] + 4 && x + w + 4 > r[0] && y < r[1] + r[3] + 4 && y + h + 4 > r[1])) return;
         taken.push([x, y, w, h]);
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 11) : ctx.rect(x, y, w, h);
-        ctx.fillStyle = d === z.list.length ? "rgba(53,224,138,.95)" : "rgba(17,14,26,.82)"; ctx.fill();
-        ctx.fillStyle = d === z.list.length ? "#06281a" : "#fff"; ctx.fillText(t, x + 9, y + h / 2 + 0.5);
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 10) : ctx.rect(x, y, w, h);
+        ctx.fillStyle = full ? "rgba(22,168,101,.95)" : "rgba(17,14,26,.86)"; ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = full ? "rgba(255,255,255,.6)" : "rgba(255,255,255,.14)"; ctx.stroke();
+        ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.fillText(t1, x + 11, y + 14);
+        ctx.font = "700 9.5px Inter, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = full ? "#eafff4" : "rgba(255,255,255,.6)"; ctx.fillText(full ? "✓ DONE" : t2, x + w - 11, y + 14);
+        // полоска прогресса района
+        const bw = w - 22; ctx.fillStyle = "rgba(255,255,255,.14)"; ctx.fillRect(x + 11, y + 21, bw, 3.5);
+        ctx.fillStyle = full ? "#fff" : "#35e08a"; ctx.fillRect(x + 11, y + 21, bw * (d / z.list.length), 3.5);
       });
     }
   }
   if (selB) {
-    path(selB); ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fill();
-    ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.stroke();
-    ctx.lineWidth = 2; ctx.strokeStyle = visited.has(selB.key) ? "#35e08a" : "#ff5fa2"; ctx.stroke();
+    path(selB); ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.fill();
+    ctx.lineWidth = 9; ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.stroke();
+    ctx.lineWidth = 3.5; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = visited.has(selB.key) ? "#16a865" : "#ff5fa2"; ctx.stroke();
   }
+  // вспышки: расходящиеся кольца от только что отмеченного дома
+  const now = performance.now();
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const k = (now - bursts[i].t0) / 900;
+    if (k >= 1) { bursts.splice(i, 1); continue; }
+    const b = bursts[i].b, x = b.cx * S + X, y = b.cy * S + Y, e = 1 - (1 - k) ** 3;
+    [0, 0.18].forEach((d) => { const kk = Math.max(0, e - d); ctx.beginPath(); ctx.arc(x, y, 10 + kk * 90, 0, 7); ctx.lineWidth = 3 * (1 - kk); ctx.strokeStyle = `rgba(53,224,138,${(1 - kk) * 0.9})`; ctx.stroke(); });
+  }
+  if (bursts.length) requestDraw();
 }
 
 function placeTap(px, py) {
@@ -937,7 +1073,7 @@ function placeTap(px, py) {
 }
 function selectBuilding(b, zoom) {
   selB = b; drawCard();
-  if (zoom) flyTo(b.cx, b.cy, Math.max(cam.s, 0.9), 0.4, 700); else drawBuildings();
+  if (zoom) flyTo(b.cx, b.cy, Math.max(cam.s, 0.9), 0.38, 700); else drawBuildings();
 }
 // Ближайший непосещённый дом к точке (центру экрана или текущему дому)
 function nearestUnvisited(x, y, except) {
@@ -946,34 +1082,43 @@ function nearestUnvisited(x, y, except) {
   return best;
 }
 function goNext(from) {
-  const c = from || { cx: (innerWidth / 2 - cam.x) / cam.s, cy: (innerHeight * 0.4 - cam.y) / cam.s };
+  const c = from || { cx: (innerWidth / 2 - cam.x) / cam.s, cy: (innerHeight * 0.38 - cam.y) / cam.s };
   const b = nearestUnvisited(c.cx, c.cy, from);
-  if (!b) { toast("You've been everywhere! 🏆", true); return; }
-  buzz(); selB = b; drawCard(); flyTo(b.cx, b.cy, Math.max(cam.s, 0.9), 0.4, 800);
+  if (!b) { celebrate(7, "All of Leonida", "You've been inside every building. Legendary."); return; }
+  buzz(); selB = b; drawCard(); flyTo(b.cx, b.cy, Math.max(cam.s, 0.9), 0.38, 800);
 }
 
+// Плавный счётчик чисел
+function countTo(el, to) {
+  const from = +el.dataset.v || 0; el.dataset.v = to;
+  if (from === to) { el.textContent = to; return; }
+  const t0 = performance.now();
+  (function step(now) { const k = Math.min(1, (now - t0) / 600), e = 1 - (1 - k) ** 3; el.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); })(t0);
+}
 function drawCard() {
-  const n = visited.size, pct = (n / B.length) * 100;
-  const [, rank] = rankOf(n), next = RANKS.find(([t]) => t > n);
-  $("#pN").textContent = n; $("#pT").textContent = B.length;
+  const n = visited.size, pct = (n / B.length) * 100, tier = tierOf(n);
+  const [t0, rank] = RANKS[tier], next = RANKS[tier + 1];
+  countTo($("#pN"), n); $("#pT").textContent = B.length;
   $("#pP").textContent = (pct > 0 && pct < 10 ? pct.toFixed(1) : Math.round(pct)) + "%";
   $("#pRing").style.strokeDashoffset = 169.6 * (1 - n / B.length);
   $("#pRank").textContent = rank;
-  $("#pNext").textContent = next ? `${next[0] - n} more to “${next[1]}”` : "All of Leonida done!";
+  $("#pEmb").innerHTML = emblem(tier);
+  $("#pXp").style.width = (next ? ((n - t0) / (next[0] - t0)) * 100 : 100) + "%";
+  $("#pNext").textContent = next ? `${next[0] - n} to ${next[1]}` : "Max rank";
   if (!selB) {
-    $("#pCard").innerHTML = `<div class="pActs"><button class="bigBtn press" id="nearBtn">◎ Nearest building</button><button class="ghost press" id="zonesBtn">Districts</button></div>
-      <div class="legend"><span><i style="background:#ff5fa2"></i>enterable</span><span><i style="background:#35e08a"></i>visited</span></div>`;
+    $("#pCard").innerHTML = `<div class="pActs"><button class="bigBtn press" id="nearBtn"><span class="gl">◎</span> Nearest building</button><button class="ghost press" id="zonesBtn">Progress</button></div>
+      <div class="legend"><span><i style="background:#ff6fae;box-shadow:0 0 8px #ff5fa2"></i>to explore</span><span><i style="background:#35e08a;box-shadow:0 0 8px #35e08a"></i>visited</span>${storageOK ? "" : '<span class="warn">⚠ not saved here</span>'}</div>`;
     $("#nearBtn").onclick = () => goNext(null);
     $("#zonesBtn").onclick = openZones;
     return;
   }
-  const v = visited.has(selB.key), z = Z[selB.zone];
+  const v = visited.has(selB.key), z = Z[selB.zone], zd = zDone(z);
   $("#pCard").innerHTML = `<div class="bcard">
-    <div class="kick">${esc(z.name)} · ${zDone(z)}/${z.list.length} in district</div>
+    <div class="bkick"><span>${esc(z.name)}</span><span class="zbar"><i style="width:${(zd / z.list.length) * 100}%"></i></span><span>${zd}/${z.list.length}</span></div>
     <h3>${selB.name ? esc(selB.name) : "Unnamed building"}</h3>
-    <div class="mt">Enterable · area ≈ ${selB.area.toLocaleString("en-US")} m²</div>
+    <div class="mt">${v ? '<b class="ok">✓ Visited</b> · ' : '<b class="todo">● To explore</b> · '}area ≈ ${selB.area.toLocaleString("en-US")} m²</div>
     <div class="acts">
-      <button class="bigBtn press ${v ? "done" : ""}" id="markBtn">${v ? "✓ Visited · undo" : "I've been here"}</button>
+      <button class="bigBtn press ${v ? "done" : ""}" id="markBtn">${v ? "Visited · undo" : "✓ I've been here"}</button>
       <button class="ghost press" id="nextBtn">Next →</button>
       <button class="ghost press" id="unsel" aria-label="Close">✕</button>
     </div></div>`;
@@ -983,22 +1128,34 @@ function drawCard() {
 }
 // Отметить / снять отметку + праздник за новое звание или закрытый район
 function mark(b) {
-  const was = visited.has(b.key), before = rankOf(visited.size)[1];
+  const was = visited.has(b.key), before = tierOf(visited.size);
   was ? visited.delete(b.key) : visited.add(b.key);
   saveVisited();
   if (!was) {
     buzz([12, 50, 20]);
-    const z = Z[b.zone], after = rankOf(visited.size)[1];
-    const r = $("#markBtn").getBoundingClientRect();
-    if (zDone(z) === z.list.length) { confetti(innerWidth / 2, innerHeight * 0.35, 160); toast(`${z.name} complete! 🎉`, true); }
-    else if (after !== before) { confetti(innerWidth / 2, innerHeight * 0.35, 160); toast(`New rank: ${after} ★`, true); }
-    else { confetti(r.left + r.width / 2, r.top, 40); toast(`+1 · ${visited.size} of ${B.length}`); }
+    bursts.push({ b, t0: performance.now() });
+    const z = Z[b.zone], after = tierOf(visited.size);
+    const btn = $("#markBtn"), r = btn ? btn.getBoundingClientRect() : { left: innerWidth / 2, width: 0, top: innerHeight / 2 };
+    confetti(r.left + r.width / 2, r.top, 36);
+    if (after !== before) setTimeout(() => celebrate(after, RANKS[after][1], `New rank unlocked · ${visited.size} buildings explored`), 450);
+    else if (zDone(z) === z.list.length) setTimeout(() => celebrate(-1, z.name, `District complete · all ${z.list.length} buildings`), 450);
+    else toast(`+1 · ${visited.size} of ${B.length}`);
   } else buzz();
   drawCard(); drawBuildings();
 }
 function toast(t, big) {
   const el = $("#toast"); el.textContent = t; el.classList.toggle("big", !!big); el.classList.add("on");
   clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), big ? 2600 : 1600);
+}
+// Полноэкранное поздравление: новое звание (tier ≥ 0) или закрытый район (tier = -1)
+function celebrate(tier, title, sub) {
+  const el = $("#celeb");
+  el.innerHTML = `<div class="cIn"><div class="cEmb">${tier >= 0 ? emblem(tier) : '<div class="cDone">✓</div>'}</div>
+    <div class="cKick">${tier >= 0 ? "Rank up" : "District complete"}</div><h2>${esc(title)}</h2><p>${esc(sub)}</p>
+    <button class="bigBtn press" id="cOk">Continue</button></div>`;
+  el.classList.add("open"); buzz([20, 60, 30, 60, 40]);
+  confetti(innerWidth / 2, innerHeight * 0.42, 200);
+  $("#cOk").onclick = () => el.classList.remove("open");
 }
 
 // Конфетти: простые частицы на отдельном холсте
@@ -1025,23 +1182,49 @@ function fxStep() {
   if (parts.length) requestAnimationFrame(fxStep); else { fxOn = false; fctx.clearRect(0, 0, innerWidth, innerHeight); }
 }
 
-// Экран «Районы»: звания + прогресс по каждому району, тап — лететь туда
+// Экран «Прогресс»: звание, статистика, лестница званий, районы, сохранение
 function openZones() {
   buzz();
-  const n = visited.size;
+  const n = visited.size, tier = tierOf(n), pct = (n / B.length) * 100;
+  const doneZ = Z.filter((z) => zDone(z) === z.list.length).length;
+  const named = B.filter((b) => b.name), namedV = named.filter((b) => visited.has(b.key)).length;
   const zs = [...Z].sort((a, b) => zDone(b) / b.list.length - zDone(a) / a.list.length || b.list.length - a.list.length);
+  const mini = (k) => `<svg viewBox="0 0 36 36" class="mini"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" stroke-dasharray="94.2" stroke-dashoffset="${94.2 * (1 - k)}"/></svg>`;
   $("#zonesSheet").innerHTML = `
-    <div class="zsHead"><h2>Progress</h2><button class="xbtn glass" style="position:static" id="zsClose">✕</button></div>
-    <div class="ranks">${RANKS.slice(1).map(([t, r]) => `<div class="rank ${n >= t ? "got" : ""}"><b>${r}</b><small>${t} buildings</small></div>`).join("")}</div>
-    <div class="sect" style="padding-left:4px">Districts <span>${Z.filter((z) => zDone(z) === z.list.length).length} of ${Z.length} complete</span></div>
-    ${zs.map((z, i) => { const d = zDone(z); return `<button class="zl ${d === z.list.length ? "full" : ""}" data-z="${Z.indexOf(z)}" style="animation-delay:${Math.min(i, 12) * 25}ms">
-      <span class="m"><b>${esc(z.name)}</b><span class="bar2"><i style="width:${(d / z.list.length) * 100}%"></i></span></span><span class="n">${d}/${z.list.length}</span></button>`; }).join("")}`;
-  $("#zonesSheet").classList.add("open");
+    <button class="xbtn glass" style="position:fixed;top:calc(var(--top) + 14px);right:14px;z-index:3" id="zsClose">✕</button>
+    <div class="pHero">
+      <div class="pEmbBig">${emblem(tier)}</div>
+      <div class="pKick">Your rank</div>
+      <h2>${RANKS[tier][1]}</h2>
+      <div class="pBig"><b>${n}</b><span>/ ${B.length} buildings · ${pct > 0 && pct < 10 ? pct.toFixed(1) : Math.round(pct)}%</span></div>
+      <div class="pBar"><i style="width:${pct}%"></i></div>
+    </div>
+    <div class="stats3">
+      <div><b>${doneZ}<small>/${Z.length}</small></b><span>Districts done</span></div>
+      <div><b>${namedV}<small>/${named.length}</small></b><span>Landmarks</span></div>
+      <div><b>${RANKS[tier + 1] ? RANKS[tier + 1][0] - n : 0}</b><span>To next rank</span></div>
+    </div>
+    <div class="sect" style="padding-left:4px">Ranks</div>
+    <div class="ladder">${RANKS.map(([t, r], i) => `<div class="lr ${n >= t ? "got" : ""} ${i === tier ? "cur" : ""}"><div class="le">${emblem(i, n < t)}</div><b>${r}</b><small>${t}</small></div>`).join("")}</div>
+    <div class="sect" style="padding-left:4px">Districts <span>${doneZ} of ${Z.length} complete</span></div>
+    <div class="zgrid">${zs.map((z, i) => { const d = zDone(z), k = d / z.list.length; return `<button class="zc press ${k === 1 ? "full" : ""}" data-z="${Z.indexOf(z)}" style="animation-delay:${Math.min(i, 14) * 22}ms">
+      ${mini(k)}<span class="m"><b>${esc(z.name)}</b><small>${k === 1 ? "✓ Complete" : `${d} / ${z.list.length}`}</small></span></button>`; }).join("")}</div>
+    <div class="sect" style="padding-left:4px">Save progress</div>
+    <div class="backup">
+      <p>${storageOK ? "Progress is saved on this device automatically (3 storages). For extra safety — or to move to another phone — keep a backup link:" : "⚠ This browser doesn’t keep data (private mode or in-app browser like Telegram/Instagram). Open the site in Safari/Chrome, or keep a backup link:"}</p>
+      <button class="bigBtn press" id="bkBtn">Copy backup link</button>
+    </div>`;
+  $("#zonesSheet").classList.add("open"); $("#zonesSheet").scrollTop = 0;
   $("#zsClose").onclick = () => $("#zonesSheet").classList.remove("open");
-  $("#zonesSheet").querySelectorAll(".zl").forEach((el) => (el.onclick = () => {
+  $("#bkBtn").onclick = async () => {
+    const url = backupLink();
+    if (navigator.share) { try { await navigator.share({ title: "INK LEONIDA progress", url }); return; } catch (e) {} }
+    try { await navigator.clipboard.writeText(url); toast("Backup link copied ✓"); } catch (e) { prompt("Copy this link:", url); }
+  };
+  $("#zonesSheet").querySelectorAll(".zc").forEach((el) => (el.onclick = () => {
     const z = Z[+el.dataset.z]; $("#zonesSheet").classList.remove("open"); selB = null; drawCard();
-    const s = Math.min(0.6, Math.min(innerWidth / (z.box[2] - z.box[0] + 200), innerHeight * 0.55 / (z.box[3] - z.box[1] + 200)));
-    flyTo((z.box[0] + z.box[2]) / 2, (z.box[1] + z.box[3]) / 2, s, 0.4, 1000);
+    const sc = Math.min(0.6, Math.min(innerWidth / (z.box[2] - z.box[0] + 200), innerHeight * 0.5 / (z.box[3] - z.box[1] + 200)));
+    flyTo((z.box[0] + z.box[2]) / 2, (z.box[1] + z.box[3]) / 2, sc, 0.36, 1000);
   }));
 }
 $("#pHead").onclick = openZones;
@@ -1056,6 +1239,7 @@ function setMode(m) {
 }
 $("#modeSw").querySelectorAll("button").forEach((b) => (b.onclick = () => { if (b.dataset.m !== mode) { buzz(); setMode(b.dataset.m); } }));
 drawCard();
+if (restored) setTimeout(() => toast(`Progress restored · ${visited.size} buildings`, true), 2500);
 
 /* =====================================================================
    СТАРТ
