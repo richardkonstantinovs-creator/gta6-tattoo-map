@@ -57,6 +57,8 @@
   #splash .mark { position: relative; text-align: center; animation: pop 1.2s var(--ease) .1s both; }
   #splash .ink { font-size: 31vw; color: #fff; text-shadow: 0 10px 50px rgba(120,20,80,.45); }
   #splash .leo { font-size: 9.4vw; letter-spacing: .34em; padding-left: .34em; margin-top: 2vw; color: #2a0f2e; }
+  #splash .fail { position: absolute; left: 24px; right: 24px; bottom: calc(var(--bot) + 60px); text-align: center; color: #2a0f2e; font-weight: 700; font-size: 15px; }
+  #splash .fail button { display: block; margin: 12px auto 0; padding: 14px 28px; border-radius: 16px; background: #fff; color: #2a0f2e; font-weight: 800; font-size: 15px; }
   @keyframes pop { from { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
   @keyframes rise { from { transform: translateY(18%); opacity: 0; } to { transform: none; opacity: 1; } }
 
@@ -282,6 +284,19 @@
 <div id="splash"><div class="sun"></div>
   <div class="mark"><div class="D ink">INK</div><div class="D leo">LEONIDA</div></div>
 </div>
+<script>
+  // Страховка: если приложение не запустилось (ошибка или старые файлы в кэше телефона),
+  // вместо вечной заставки показываем кнопку «Обновить» — она грузит страницу заново в обход кэша.
+  window.appStarted = false;
+  function appFail() {
+    if (window.appStarted) return;
+    var s = document.getElementById("splash");
+    if (s) s.insertAdjacentHTML("beforeend", '<div class="fail">Карта не загрузилась<button onclick="location.replace(location.pathname + \'?r=\' + Date.now() + location.hash)">Обновить</button></div>');
+    window.appStarted = true;
+  }
+  window.addEventListener("error", function () { setTimeout(appFail, 50); });
+  setTimeout(appFail, 9000);
+</script>
 
 <div id="map"><div id="world"><div id="tiles"></div></div><canvas id="bld"></canvas></div>
 <div id="grade"></div>
@@ -326,10 +341,10 @@
   <div id="results"></div>
 </div>
 
-<script src="tattoos.js"></script>
-<script src="crops.js"></script>
-<script src="places.js"></script>
-<script src="data.js"></script>
+<script src="tattoos.js?v=5"></script>
+<script src="crops.js?v=5"></script>
+<script src="places.js?v=5"></script>
+<script src="data.js?v=5"></script>
 <script>
 ZONES["?"] = "Зона не указана";
 const $ = (s) => document.querySelector(s);
@@ -904,6 +919,7 @@ drawCard();
    СТАРТ
    ===================================================================== */
 function start() {
+  window.appStarted = true; // приложение живо — страховка не нужна
   minS = fitScale() * 0.8;
   cam.s = fitScale() * 0.95; cam.x = (innerWidth - MAP_W * cam.s) / 2; cam.y = (innerHeight - MAP_H * cam.s) / 2;
   render();
