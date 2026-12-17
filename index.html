@@ -372,9 +372,9 @@
 </div>
 
 
-<script src="tattoos.js?v=12"></script>
-<script src="places.js?v=12"></script>
-<script src="data.js?v=12"></script>
+<script src="tattoos.js?v=13"></script>
+<script src="places.js?v=13"></script>
+<script src="data.js?v=13"></script>
 <script>
 ZONES["?"] = "Body part unknown";
 const $ = (s) => document.querySelector(s);
@@ -640,8 +640,7 @@ function openShop(s) {
       </div>
       <div class="zones" id="zones"></div>
     </div>
-    <div id="list"></div>
-    ${credits()}`;
+    <div id="list"></div>`;
   sc.scrollTop = 0;
   $("#closeSheet").onclick = closeSheet;
   sc.querySelectorAll("#seg button").forEach((b, i) => (b.onclick = () => {
@@ -761,10 +760,7 @@ $("#closeViewer").onclick = () => viewer.classList.remove("open");
 
 // Титры источников и лицензий (внизу шторки салона)
 function credits() {
-  return `<div class="credits">Map & buildings: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB</a> — GTA VI Map Tiles and GTA VI Landmarks Data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changes: land tiles only; enterable (dark blue) buildings detected automatically by color. Game © Rockstar Games.<br>
-    Tattoo sketches are cropped from HowToVideoGame menu screenshots and upscaled ×4 with Real-ESRGAN; other images from vice.city and GTA Playbook — © their owners / Rockstar Games. Some data — <a href="https://meowdb.com/gta6/tattoos" target="_blank" rel="noopener">NiaDB (meowdb.com)</a>.<br>
-    Sources: ${SOURCES.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n.split(" —")[0]}</a>`).join(" · ")}.<br>
-    Fan project, not affiliated with Rockstar Games or Take-Two.</div>`;
+  return `<div class="credits">Map: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (edited). Images © Rockstar Games. Fan project.</div>`;
 }
 
 /* =====================================================================
@@ -1128,7 +1124,8 @@ function openZones() {
       <p>Your progress travels with the page, so it moves into the app too.</p>`}
       <p>Backup link — restores progress anywhere, even on another phone:</p>
       <button class="bigBtn press" id="bkBtn">Copy backup link</button>
-    </div>`;
+    </div>
+    ${credits()}`;
   $("#zonesSheet").classList.add("open"); $("#zonesSheet").scrollTop = 0;
   $("#zsClose").onclick = () => $("#zonesSheet").classList.remove("open");
   $("#bkBtn").onclick = async () => {
