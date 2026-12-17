@@ -113,7 +113,8 @@ SHOPS.forEach((s) => { [s.x, s.y] = POS[s.id]; });
 
 // Татуировки из tattoos.js: превращаем строки в объекты и собираем полный URL картинки
 const IMG_BASE = {
-  h: (f, big) => "https://howtovideogame.com/wp-content/uploads/2026/11/" + (big ? f : f.replace(".webp", "-768x432.webp")),
+  // часть файлов HowToVideoGame лежит в другой папке — там в данных уже полный URL
+  h: (f) => (f.startsWith("http") ? f : "https://howtovideogame.com/wp-content/uploads/2026/11/" + f),
   p: (f) => "https://gtaplaybook.com/wp-content/uploads/2026/11/own-2026-11-19-tattoo-" + f + ".jpg",
   v: (f) => "https://vice.city/img/" + f,
 };
@@ -121,8 +122,9 @@ const IMG_CREDIT = { h: "HowToVideoGame", p: "GTA Playbook", v: "vice.city" };
 SHOPS.forEach((s) => {
   s.tattoos = TATTOOS[s.id].map(([zone, name, who, price, sig, src, file]) => ({
     zone, name, who, price, sig: !!sig, src,
-    thumb: src === "n" ? null : IMG_BASE[src](file),
-    img: src === "n" ? null : IMG_BASE[src](file, true),
+    img: src === "n" ? null : IMG_BASE[src](file),
+    // для скриншота меню — рамка плитки с эскизом (из crops.js)
+    crop: src === "h" ? CROPS[file.split("/").pop().replace(".webp", "")] : null,
     credit: IMG_CREDIT[src],
   }));
 });
