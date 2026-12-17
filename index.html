@@ -142,10 +142,6 @@
   .chip { padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.09); white-space: nowrap; }
   .chip.hot { background: var(--sunset); color: #2a0b1f; }
   .chip.gold { background: var(--gold); color: #2a1a00; }
-  .info { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 0; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
-  .info .t { flex: 1; font-size: 13.5px; line-height: 1.45; color: #ddd4ea; }
-  .info .t small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
-  .info button { flex: none; padding: 9px 12px; border-radius: 12px; background: #fff; color: #14111d; font-size: 12.5px; font-weight: 800; }
   .sum { display: flex; gap: 18px; margin: 16px 2px 0; }
   .sum div b { display: block; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1; }
   .sum div span { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -318,7 +314,6 @@
     background: #35e08a; color: #06281a; font-weight: 800; font-size: 13.5px; transition: all .4s var(--ease); pointer-events: none; white-space: nowrap; }
   .toast.big { padding: 14px 22px; font-size: 16px; background: var(--sunset); color: #2a0b1f; box-shadow: 0 14px 40px rgba(255,95,162,.5); }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
-  .attr { display: block; margin-top: 8px; text-align: center; font-size: 9.5px; color: rgba(255,255,255,.45); text-decoration: none; }
   .ri .sq { width: 64px; height: 64px; flex: none; border-radius: 12px; background: #97a7be; display: grid; place-items: center; font-size: 26px; }
   .ri .sq.v { background: #35e08a; }
 </style>
@@ -358,14 +353,13 @@
       <circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" id="pRing" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"/></svg><b id="pP">0%</b></span>
   </button>
   <div id="pCard"></div>
-  <a class="attr" href="https://map.gtadb.org" target="_blank" rel="noopener">Map & buildings: GTADB · CC BY 4.0</a>
 </div>
 <div id="zonesSheet"></div>
 <div id="celeb"></div>
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
-<div id="rail"><div class="track" id="track"></div><div class="dots" id="dots"></div><a class="attr" href="https://map.gtadb.org" target="_blank" rel="noopener">Map: GTADB · CC BY 4.0</a></div>
+<div id="rail"><div class="track" id="track"></div><div class="dots" id="dots"></div></div>
 
 <div id="sheet">
   <div class="grab" id="grab"></div>
@@ -378,9 +372,9 @@
 </div>
 
 
-<script src="tattoos.js?v=11"></script>
-<script src="places.js?v=11"></script>
-<script src="data.js?v=11"></script>
+<script src="tattoos.js?v=12"></script>
+<script src="places.js?v=12"></script>
+<script src="data.js?v=12"></script>
 <script>
 ZONES["?"] = "Body part unknown";
 const $ = (s) => document.querySelector(s);
@@ -634,7 +628,6 @@ function openShop(s) {
       <div class="kick">Shop ${s.num} · ${esc(s.county)}</div>
       <h2>${esc(s.name)}</h2>
       <div class="tags"><span class="chip hot">${esc(s.style)}</span><span class="chip">${esc(s.area)}</span>${s.ultimate ? '<span class="chip gold">Ultimate Edition</span>' : ""}</div>
-      <div class="info"><div class="t">${esc(s.where)}${s.extra ? `<small>${esc(s.extra)}</small>` : ""}</div><button id="onMap">On map</button></div>
       <div class="sum">
         <div><b class="grad">${s.tattoos.length}</b><span>tattoos</span></div>
         <div><b>${s.tattoos.filter((t) => t.sig).length}</b><span>signature</span></div>
@@ -651,7 +644,6 @@ function openShop(s) {
     ${credits()}`;
   sc.scrollTop = 0;
   $("#closeSheet").onclick = closeSheet;
-  $("#onMap").onclick = () => { buzz(); closeSheet(); flyTo(s.x, s.y, 0.25, 0.36, 900); };
   sc.querySelectorAll("#seg button").forEach((b, i) => (b.onclick = () => {
     buzz(); filt.who = b.dataset.w; filt.zone = "all";
     sc.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x === b));
