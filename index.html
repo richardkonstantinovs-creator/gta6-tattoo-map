@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a10">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="INK Leonida">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>INK LEONIDA — GTA VI tattoo shops & places</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -327,6 +331,10 @@
   .mini { width: 36px; height: 36px; flex: none; transform: rotate(-90deg); }
   .mini circle { fill: none; stroke-width: 4; } .mini .bg { stroke: rgba(255,255,255,.1); } .mini .fg { stroke: #35e08a; stroke-linecap: round; }
   .backup { padding: 14px; border-radius: 20px; background: rgba(255,255,255,.05); border: 1px solid var(--line); margin-top: 10px; }
+  .saveWarn { display: block; width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,207,107,.12); border: 1px solid rgba(255,207,107,.4); color: #ffcf6b; font-size: 12.5px; font-weight: 700; text-align: left; }
+  .steps { margin: 0 0 12px; padding-left: 22px; color: #fff; font-size: 13.5px; line-height: 1.7; }
+  .backup .w { color: #ffcf6b; } .backup .okline { color: #35e08a; font-weight: 700; }
+  .ico { display: inline-block; padding: 0 5px; border-radius: 5px; background: rgba(255,255,255,.12); font-size: 12px; }
   .backup p { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.45; } .backup .bigBtn { width: 100%; }
 
   /* Поздравление: новое звание / закрыт район */
@@ -424,9 +432,9 @@
   <div id="results"></div>
 </div>
 
-<script src="tattoos.js?v=9"></script>
-<script src="places.js?v=9"></script>
-<script src="data.js?v=9"></script>
+<script src="tattoos.js?v=10"></script>
+<script src="places.js?v=10"></script>
+<script src="data.js?v=10"></script>
 <script>
 ZONES["?"] = "Body part unknown";
 const $ = (s) => document.querySelector(s);
@@ -958,12 +966,25 @@ function saveVisited() {
   safe(() => localStorage.setItem("ink.visited", JSON.stringify(arr)));
   safe(() => (document.cookie = `${COOKIE}=${code}; max-age=31536000; path=${COOKIE_PATH}; SameSite=Lax`));
   safe(() => idb && idb.transaction("kv", "readwrite").objectStore("kv").put(arr, "visited"));
+  syncUrl();
 }
+/* Прогресс живёт и в адресе страницы (?p=…#places): если браузер сотрёт хранилище,
+   закладка, иконка на экране «Домой» или восстановленная вкладка всё равно вернут отметки. */
+function syncUrl() {
+  if (typeof mode === "undefined" || mode !== "places") return;
+  safe(() => history.replaceState(null, "", location.pathname + (visited.size ? "?p=" + packBits(visited) : "") + "#places"));
+}
+// Где открыт сайт: приложение с экрана «Домой» хранит данные надёжно,
+// а встроенные браузеры (Telegram, Instagram, Facebook и т.п.) часто стирают их после закрытия
+const standalone = !!(navigator.standalone || matchMedia("(display-mode: standalone)").matches);
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const inApp = /Telegram|FBAN|FBAV|Instagram|Line\/|Twitter|Snapchat|TikTok|musical_ly|VK|; wv\)|GSA\//i.test(navigator.userAgent)
+  || (isIOS && !/Safari\//.test(navigator.userAgent) && !standalone); // на iPhone у встроенных браузеров нет «Safari/» в UA
 // просим браузер не удалять наши данные при нехватке места
 safe(() => navigator.storage && navigator.storage.persist && navigator.storage.persist());
 // проверка: умеет ли браузер вообще хранить данные (в приватном режиме и некоторых встроенных браузерах — нет)
 const storageOK = safe(() => { localStorage.setItem("ink.t", "1"); return localStorage.getItem("ink.t") === "1"; }, false);
-if (restored || fromLink) { saveVisited(); history.replaceState(null, "", location.pathname + "#places"); }
+if (restored) saveVisited();
 const backupLink = () => location.origin + location.pathname + "?p=" + packBits(visited) + "#places";
 let selB = null;
 
@@ -1088,6 +1109,8 @@ function goNext(from) {
   buzz(); selB = b; drawCard(); flyTo(b.cx, b.cy, Math.max(cam.s, 0.9), 0.38, 800);
 }
 
+// Есть риск потерять прогресс: встроенный браузер или хранилище недоступно
+const risky = () => !standalone && (inApp || !storageOK);
 // Плавный счётчик чисел
 function countTo(el, to) {
   const from = +el.dataset.v || 0; el.dataset.v = to;
@@ -1107,7 +1130,9 @@ function drawCard() {
   $("#pNext").textContent = next ? `${next[0] - n} to ${next[1]}` : "Max rank";
   if (!selB) {
     $("#pCard").innerHTML = `<div class="pActs"><button class="bigBtn press" id="nearBtn"><span class="gl">◎</span> Nearest building</button><button class="ghost press" id="zonesBtn">Progress</button></div>
-      <div class="legend"><span><i style="background:#ff6fae;box-shadow:0 0 8px #ff5fa2"></i>to explore</span><span><i style="background:#35e08a;box-shadow:0 0 8px #35e08a"></i>visited</span>${storageOK ? "" : '<span class="warn">⚠ not saved here</span>'}</div>`;
+      <div class="legend"><span><i style="background:#ff6fae;box-shadow:0 0 8px #ff5fa2"></i>to explore</span><span><i style="background:#35e08a;box-shadow:0 0 8px #35e08a"></i>visited</span></div>
+      ${risky() ? `<button class="saveWarn press" id="saveWarn">⚠ This browser may erase your progress — <u>save it properly</u></button>` : ""}`;
+    if ($("#saveWarn")) $("#saveWarn").onclick = () => { openZones(); setTimeout(() => $("#saveSect").scrollIntoView({ behavior: "smooth" }), 350); };
     $("#nearBtn").onclick = () => goNext(null);
     $("#zonesBtn").onclick = openZones;
     return;
@@ -1209,9 +1234,16 @@ function openZones() {
     <div class="sect" style="padding-left:4px">Districts <span>${doneZ} of ${Z.length} complete</span></div>
     <div class="zgrid">${zs.map((z, i) => { const d = zDone(z), k = d / z.list.length; return `<button class="zc press ${k === 1 ? "full" : ""}" data-z="${Z.indexOf(z)}" style="animation-delay:${Math.min(i, 14) * 22}ms">
       ${mini(k)}<span class="m"><b>${esc(z.name)}</b><small>${k === 1 ? "✓ Complete" : `${d} / ${z.list.length}`}</small></span></button>`; }).join("")}</div>
-    <div class="sect" style="padding-left:4px">Save progress</div>
+    <div class="sect" style="padding-left:4px" id="saveSect">Save progress</div>
     <div class="backup">
-      <p>${storageOK ? "Progress is saved on this device automatically (3 storages). For extra safety — or to move to another phone — keep a backup link:" : "⚠ This browser doesn’t keep data (private mode or in-app browser like Telegram/Instagram). Open the site in Safari/Chrome, or keep a backup link:"}</p>
+      ${standalone ? `<p class="okline">✓ Installed as an app — progress is stored safely on this device.</p>`
+        : `<p>${inApp ? "<b class='w'>⚠ You’re in an in-app browser</b> (Telegram, Instagram…). It often erases data when closed. " : ""}The safest way: install the map as an app.</p>
+      <ol class="steps">${isIOS
+        ? `<li>Open this page in <b>Safari</b>${inApp ? " (menu ⋯ → “Open in Safari”)" : ""}</li><li>Tap <b>Share</b> <span class="ico"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span></li><li>Choose <b>Add to Home Screen</b></li>`
+        : `<li>Open this page in <b>Chrome</b>${inApp ? " (menu ⋮ → “Open in browser”)" : ""}</li><li>Menu <b>⋮</b> → <b>Add to Home screen / Install app</b></li>`}
+      <li>Always open the map from the <b>INK</b> icon</li></ol>
+      <p>Your progress travels with the page, so it moves into the app too.</p>`}
+      <p>Backup link — restores progress anywhere, even on another phone:</p>
       <button class="bigBtn press" id="bkBtn">Copy backup link</button>
     </div>`;
   $("#zonesSheet").classList.add("open"); $("#zonesSheet").scrollTop = 0;
@@ -1233,7 +1265,7 @@ function setMode(m) {
   mode = m; document.body.classList.toggle("places", m === "places");
   $("#modeSw").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
   closeSheet();
-  if (m === "places") { drawCard(); history.replaceState(null, "", "#places"); }
+  if (m === "places") { drawCard(); syncUrl(); }
   else { selB = null; history.replaceState(null, "", location.pathname); }
   drawBuildings();
 }
