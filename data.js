@@ -91,25 +91,27 @@ const SOURCES = [
   ["HowToVideoGame — тату Люсии", "https://howtovideogame.com/gta-6-lucia-tattoos/"],
   ["vice.city — каталог тату", "https://vice.city/tattoos/"],
   ["MeowDB / NiaDB", "https://meowdb.com/gta6/tattoos"],
+  ["GTADB — игровая карта и здания (CC BY 4.0)", "https://map.gtadb.org"],
 ];
 
-// Точки на официальной карте Rockstar (Leonida_Map_Poster, 2805×3840 px).
-// Координаты в пикселях постера, поставлены вручную по районам из гайдов.
-const MAP_W = 2805, MAP_H = 3840;
+// Игровые координаты салонов (метры, как в GTADB: x — на восток, y — на север).
+// 8 салонов — точки GTADB с тегом #tattoos; Dominion, Hyper и Cross My Heart — по соседним
+// ориентирам из описаний (спортзал Zenith, Payday Loans в Little Cuba, Down Town Pawn).
 const POS = {
-  mermaid:    [1671, 3095], // северная часть Key Lento
-  layin:      [1567, 2616], // центр Hamlet
-  dominion:   [1945, 2070], // юго-запад Downtown, у I-397
-  hyper:      [1840, 2020], // север Little Cuba
-  crossheart: [1925, 1925], // запад Crosstown
-  inkomplete: [1870, 1880], // север Rockridge, у Fleeca Field
-  twaponya:   [1915, 1800], // центр La Perle
-  electric:   [2020, 1745], // центр Stockyard
-  blackspot:  [2415, 1980], // север Ocean Beach
-  bloodsugar: [1550, 1337], // север Ambrosia
-  freedom:    [ 835, 1411], // центр Port Gellhorn
+  mermaid:    [-2101, -5467], // северная часть Key Lento
+  layin:      [-2555, -3447], // Hamlet (в GTADB — Hamlet Ink)
+  dominion:   [ -797,  -294], // Downtown, к северу от Zenith
+  hyper:      [-1293,   470], // север Little Cuba, у Payday Loans
+  crossheart: [ -777,   930], // Crosstown, к северу от Down Town Pawn
+  inkomplete: [-1182,  1121], // север Rockridge, у Fabiola's
+  twaponya:   [-1059,  1402], // La Perle
+  electric:   [ -379,  1840], // Stockyard
+  blackspot:  [ 1793,   972], // Ocean Beach
+  bloodsugar: [-2737,  4358], // Ambrosia
+  freedom:    [-6390,  3633], // Port Gellhorn
 };
-SHOPS.forEach((s) => { [s.x, s.y] = POS[s.id]; });
+// gameToWorld — из places.js: переводит метры в пиксели нашей карты
+SHOPS.forEach((s) => { [s.x, s.y] = gameToWorld(...POS[s.id]); });
 
 // Татуировки из tattoos.js: превращаем строки в объекты и собираем полный URL картинки
 const IMG_BASE = {

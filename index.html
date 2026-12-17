@@ -61,11 +61,16 @@
   @keyframes rise { from { transform: translateY(18%); opacity: 0; } to { transform: none; opacity: 1; } }
 
   /* ============ КАРТА ============ */
-  #map { position: fixed; inset: 0; overflow: hidden; touch-action: none; background: #29b6cf; }
+  #map { position: fixed; inset: 0; overflow: hidden; touch-action: none; background: #2f90b0; } /* цвет моря на игровой карте */
   #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-  #world img.base { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* Тайлы игровой карты GTADB: грузятся по мере нужды, разные зумы лежат друг на друге (чем точнее — тем выше) */
+  #tiles { position: absolute; left: 0; top: 0; z-index: 0; } /* свой слой: тайлы всегда под метками */
+  #tiles img { position: absolute; display: block; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  #tiles img.ok { opacity: 1; }
+  /* Слой отмеченных домов: canvas в экранных координатах, перерисовывается вместе с камерой */
+  #bld { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
   #grade { position: fixed; inset: 0; pointer-events: none; z-index: 2;
-    background: linear-gradient(180deg, rgba(255,95,162,.22) 0%, transparent 30%, transparent 55%, rgba(11,10,16,.78) 100%),
+    background: linear-gradient(180deg, rgba(255,95,162,.16) 0%, transparent 26%, transparent 60%, rgba(11,10,16,.7) 100%),
                 radial-gradient(130% 80% at 50% 45%, transparent 55%, rgba(11,10,16,.55) 100%); }
 
   /* Метка салона: круг-«блип» с номером. --inv = 1/масштаб, чтобы метки не росли при зуме */
@@ -233,6 +238,43 @@
   .shops .m { flex: 1; min-width: 0; }
   .shops b { display: block; font-size: 14.5px; }
   .shops small { color: var(--muted); font-size: 12px; }
+
+  /* ============ ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ ============ */
+  .modeSw { position: fixed; z-index: 20; top: calc(var(--top) + 70px); left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: 1fr 1fr;
+    width: 250px; padding: 4px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .modeSw button { position: relative; z-index: 1; height: 34px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #d6cce6; transition: color .3s; }
+  .modeSw button.on { color: #2a0b1f; }
+  .modeSw .knob { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--sunset); transition: transform .5s var(--spring); }
+  body.places .modeSw .knob { transform: translateX(100%); }
+  body.places .pin { display: none; }
+  body.places #rail { transform: translateY(115%); opacity: 0; pointer-events: none; }
+
+  /* ============ РЕЖИМ «ГДЕ Я БЫЛ» ============ */
+  #placeBar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--bot) + 14px); z-index: 15; border-radius: 26px; padding: 16px;
+    box-shadow: 0 18px 44px rgba(0,0,0,.5); transform: translateY(130%); opacity: 0; transition: transform .6s var(--ease), opacity .4s; }
+  body.places #placeBar { transform: none; opacity: 1; }
+  .prog { display: flex; align-items: baseline; gap: 8px; }
+  .prog b { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1; }
+  .prog span { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .prog em { margin-left: auto; font-style: normal; font-family: var(--display); font-size: 18px; color: #35e08a; }
+  .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); margin: 10px 0 0; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #35e08a, #5ef0e0); transition: width .6s var(--ease); }
+  .hint { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-size: 13px; color: #d6cce6; line-height: 1.35; }
+  .hint i { width: 22px; height: 22px; flex: none; border-radius: 6px; background: #97a7be; border: 2px solid #fff; }
+  .bcard { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); animation: up .4s var(--ease) both; }
+  .bcard .kick { color: var(--teal); }
+  .bcard h3 { margin: 6px 0 4px; font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; text-transform: uppercase; }
+  .bcard .mt { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .bcard .acts { display: flex; gap: 8px; margin-top: 14px; }
+  .bigBtn { flex: 1; height: 50px; border-radius: 16px; font-size: 15px; font-weight: 800; background: var(--sunset); color: #2a0b1f; }
+  .bigBtn.done { background: rgba(53,224,138,.14); color: #35e08a; border: 1.5px solid rgba(53,224,138,.5); }
+  .ghost { width: 50px; height: 50px; border-radius: 16px; background: rgba(255,255,255,.08); display: grid; place-items: center; }
+  .toast { position: fixed; left: 50%; top: calc(var(--top) + 122px); z-index: 60; transform: translate(-50%, -10px); opacity: 0; padding: 10px 16px; border-radius: 999px;
+    background: #35e08a; color: #06281a; font-weight: 800; font-size: 13.5px; transition: all .4s var(--ease); pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .attr { display: block; margin-top: 8px; text-align: center; font-size: 9.5px; color: rgba(255,255,255,.45); text-decoration: none; }
+  .ri .sq { width: 64px; height: 64px; flex: none; border-radius: 12px; background: #97a7be; display: grid; place-items: center; font-size: 26px; }
+  .ri .sq.v { background: #35e08a; }
 </style>
 </head>
 <body>
@@ -241,7 +283,7 @@
   <div class="mark"><div class="D ink">INK</div><div class="D leo">LEONIDA</div></div>
 </div>
 
-<div id="map"><div id="world"><img class="base" id="baseImg" alt="Карта Леониды"></div></div>
+<div id="map"><div id="world"><div id="tiles"></div></div><canvas id="bld"></canvas></div>
 <div id="grade"></div>
 
 <div class="top">
@@ -253,7 +295,17 @@
   <button class="roundBtn glass press" id="homeBtn" aria-label="Вся карта"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 
-<div id="rail"><div class="track" id="track"></div><div class="dots" id="dots"></div></div>
+<div class="modeSw glass" id="modeSw"><span class="knob"></span><button data-m="tattoo" class="on">Тату-салоны</button><button data-m="places">Где я был</button></div>
+
+<div id="placeBar" class="glass">
+  <div class="prog"><b id="pN">0</b><span>из <span id="pT"></span> домов посещено</span><em id="pP">0%</em></div>
+  <div class="bar"><i id="pBar"></i></div>
+  <div id="pCard"></div>
+  <a class="attr" href="https://map.gtadb.org" target="_blank" rel="noopener">Карта и дома: GTADB · CC BY 4.0</a>
+</div>
+<div class="toast" id="toast"></div>
+
+<div id="rail"><div class="track" id="track"></div><div class="dots" id="dots"></div><a class="attr" href="https://map.gtadb.org" target="_blank" rel="noopener">Карта: GTADB · CC BY 4.0</a></div>
 
 <div id="sheet">
   <div class="grab" id="grab"></div>
@@ -276,6 +328,7 @@
 
 <script src="tattoos.js"></script>
 <script src="crops.js"></script>
+<script src="places.js"></script>
 <script src="data.js"></script>
 <script>
 ZONES["?"] = "Зона не указана";
@@ -286,8 +339,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const whoName = (w) => (w === "J" ? "Джейсон" : "Люсия");
 const ARROW = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 
-// Официальная карта с сайта Rockstar: сначала лёгкая версия, потом чёткая.
-const MAP_URL = (w) => `https://www.rockstargames.com/VI/_next/static/media/Leonida_Map_Poster.08ir77j-.26ny.jpg?akim=1&imdensity=1&imwidth=${w}`;
+// Игровая карта — тайлы GTADB (CC BY 4.0), лежат в папке tiles/{зум}/{y}-{x}.jpg
+const HAS = {}; for (const z in TILES) HAS[z] = new Set(TILES[z].split(","));
 
 /* Эскиз татуировки. Для скриншота меню показываем только выделенную плитку:
    кадр ставим фоном, увеличенным в 1/w раз и сдвинутым так, что в квадрат попадает только плитка (x, y, w, h). */
@@ -322,7 +375,7 @@ const best = (s, n) => [...s.tattoos].filter((t) => t.crop || t.src === "v").sor
 const mapEl = $("#map"), world = $("#world");
 world.style.width = MAP_W + "px"; world.style.height = MAP_H + "px";
 const cam = { x: 0, y: 0, s: 0.2 };
-let minS = 0.1, maxS = 1.6, anim = null, vel = { x: 0, y: 0 };
+let minS = 0.02, maxS = 2, anim = null, vel = { x: 0, y: 0 };  // масштаб = экранных px на игровой метр
 
 const fitScale = () => Math.min(innerWidth / MAP_W, innerHeight / MAP_H);
 function clampCam() {
@@ -333,8 +386,8 @@ function clampCam() {
 function render() {
   world.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.s})`;
   world.style.setProperty("--inv", 1 / cam.s);
-  mapEl.classList.toggle("labels", cam.s > 0.85);
-  if (cam.s > 0.45 && !hiRes) loadHiRes();
+  mapEl.classList.toggle("labels", cam.s > 0.16);
+  updateTiles(); drawBuildings();
 }
 function zoomAt(px, py, ns) {
   ns = Math.max(minS, Math.min(maxS, ns));
@@ -361,7 +414,7 @@ const home = () => flyTo(MAP_W / 2, MAP_H * 0.53, fitScale() * 1.08, 0.46, 1000)
 
 // Жесты (Pointer Events)
 const pts = new Map();
-let last = null, lastTap = 0, moved = 0, lastMoveT = 0;
+let last = null, lastTap = 0, moved = 0, lastMoveT = 0, tapT = 0, mode = "tattoo";
 mapEl.addEventListener("pointerdown", (e) => {
   cancelAnimationFrame(anim); mapEl.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = gesture(); moved = 0; vel = { x: 0, y: 0 };
@@ -387,8 +440,11 @@ function endPointer(e) {
   if (pts.size) return;
   const now = performance.now();
   if (moved < 8) {
-    if (now - lastTap < 300) { smoothZoom(e.clientX, e.clientY, cam.s * 2.2); lastTap = 0; return; }
+    if (now - lastTap < 300) { clearTimeout(tapT); smoothZoom(e.clientX, e.clientY, cam.s * 2.2); lastTap = 0; return; }
     lastTap = now;
+    // одиночный тап (ждём, не будет ли второго) — в режиме «Где я был» выбирает дом
+    const px = e.clientX, py = e.clientY;
+    if (mode === "places") tapT = setTimeout(() => placeTap(px, py), 260);
   }
   if (now - lastMoveT < 60) glide();
 }
@@ -417,12 +473,32 @@ function smoothZoom(px, py, ns) {
 }
 mapEl.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, cam.s * Math.exp(-e.deltaY * 0.0015)); clampCam(); render(); }, { passive: false });
 
-let hiRes = false;
-function loadHiRes() {
-  hiRes = true;
-  const im = new Image();
-  im.onload = () => ($("#baseImg").src = im.src);
-  im.src = MAP_URL(3840);
+/* Тайлы: берём зум, при котором пиксель тайла ≈ пикселю экрана, и показываем только видимые.
+   Зум 2 (вся карта) лежит всегда — подложка, пока грузятся точные тайлы. */
+const tileLayer = $("#tiles"), tileEls = new Map();
+function addTile(z, y, x) {
+  const k = `${z}/${y}-${x}`;
+  if (tileEls.has(k)) return tileEls.get(k);
+  const size = 256 * 2 ** (5 - z), im = new Image();
+  im.onload = () => im.classList.add("ok");
+  im.src = `tiles/${k}.jpg`;
+  im.style.cssText = `left:${x * size - TILE_ORIGIN[0]}px;top:${y * size - TILE_ORIGIN[1]}px;width:${size + 1}px;height:${size + 1}px;z-index:${z}`;
+  tileLayer.appendChild(im); tileEls.set(k, im);
+  return im;
+}
+TILES[2].split(",").forEach((t) => { const [y, x] = t.split("-"); addTile(2, +y, +x); });
+function updateTiles() {
+  const z = Math.max(2, Math.min(5, 5 + Math.ceil(Math.log2(cam.s * (devicePixelRatio || 1)) - 0.25)));
+  const want = new Set();
+  // нужный зум + на один грубее (чтобы при смене зума не было «дыр»)
+  for (const zz of z > 2 ? [z, z - 1] : [2]) {
+    const size = 256 * 2 ** (5 - zz);
+    const x0 = Math.floor((-cam.x / cam.s + TILE_ORIGIN[0]) / size), x1 = Math.floor(((innerWidth - cam.x) / cam.s + TILE_ORIGIN[0]) / size);
+    const y0 = Math.floor((-cam.y / cam.s + TILE_ORIGIN[1]) / size), y1 = Math.floor(((innerHeight - cam.y) / cam.s + TILE_ORIGIN[1]) / size);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (HAS[zz].has(`${y}-${x}`)) { addTile(zz, y, x); want.add(`${zz}/${y}-${x}`); }
+  }
+  // убираем невидимые тайлы (кроме подложки), чтобы не копить память
+  if (tileEls.size > 160) tileEls.forEach((im, k) => { if (!k.startsWith("2/") && !want.has(k)) { im.remove(); tileEls.delete(k); } });
 }
 
 /* =====================================================================
@@ -484,7 +560,7 @@ function scrollRailTo(s, smooth) {
 }
 function focusShop(s, scrollRail) {
   selectPin(s);
-  flyTo(s.x, s.y, Math.max(cam.s, 0.62), 0.36);
+  flyTo(s.x, s.y, Math.max(cam.s, 0.12), 0.36);
   if (scrollRail) scrollRailTo(s, true);
 }
 $("#homeBtn").onclick = () => { buzz(); closeSheet(); home(); };
@@ -497,7 +573,7 @@ const filt = { who: "all", zone: "all" };
 
 function openShop(s) {
   selectPin(s); scrollRailTo(s, false);
-  flyTo(s.x, s.y, Math.max(cam.s, 0.7), 0.1);
+  flyTo(s.x, s.y, Math.max(cam.s, 0.14), 0.1);
   filt.who = "all"; filt.zone = "all";
   const J = s.tattoos.filter((t) => t.who === "J").length;
   const prices = s.tattoos.map((t) => t.price).filter(Boolean);
@@ -525,7 +601,7 @@ function openShop(s) {
     ${credits()}`;
   sc.scrollTop = 0;
   $("#closeSheet").onclick = closeSheet;
-  $("#onMap").onclick = () => { buzz(); closeSheet(); flyTo(s.x, s.y, 0.95, 0.36, 900); };
+  $("#onMap").onclick = () => { buzz(); closeSheet(); flyTo(s.x, s.y, 0.25, 0.36, 900); };
   sc.querySelectorAll("#seg button").forEach((b, i) => (b.onclick = () => {
     buzz(); filt.who = b.dataset.w; filt.zone = "all";
     sc.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x === b));
@@ -646,7 +722,7 @@ $("#closeViewer").onclick = () => viewer.classList.remove("open");
    ===================================================================== */
 const search = $("#search"), q = $("#q"), results = $("#results");
 const TOTAL = SHOPS.reduce((n, s) => n + s.tattoos.length, 0);
-$("#qHint").textContent = `Найти тату · ${TOTAL}`;
+$("#qHint").textContent = "Найти тату или место";
 $("#openSearch").onclick = () => { buzz(); search.classList.add("open"); drawResults(); setTimeout(() => q.focus(), 60); };
 $("#closeSearch").onclick = () => { search.classList.remove("open"); q.value = ""; q.blur(); dimPins(""); };
 q.addEventListener("input", drawResults);
@@ -676,24 +752,153 @@ function drawResults() {
   });
   const hits = [...map.values()].sort((a, b) => !!b.t.img - !!a.t.img);
   const shown = hits.slice(0, 160);
-  results.innerHTML = `<div class="sect">Найдено <span>${hits.length}</span></div>` + shown.map(({ t, shops }, i) => `
+  // Дома, в которые можно войти, — по названию из GTADB
+  const places = B.filter((b) => b.name && (b.name + " " + b.district).toLowerCase().includes(v)).slice(0, 12);
+  results.innerHTML = (places.length ? `<div class="sect">Места <span>${places.length}</span></div>` + places.map((b) => `
+    <button class="ri" data-b="${b.id}"><span class="sq ${visited.has(b.key) ? "v" : ""}">${visited.has(b.key) ? "✓" : "🏠"}</span>
+      <span class="m"><b>${esc(b.name)}</b><small>${esc(b.district)}</small><small>${visited.has(b.key) ? "Вы тут были" : "Можно войти"}</small></span></button>`).join("") : "") +
+    `<div class="sect">Тату <span>${hits.length}</span></div>` + shown.map(({ t, shops }, i) => `
     <button class="ri" data-i="${i}" style="animation-delay:${Math.min(i, 10) * 25}ms">
       ${sketch(t)}
       <span class="m"><b>${esc(t.name)}</b><small>${whoName(t.who)} · ${ZONES[t.zone]}</small><small>${shops.length > 1 ? `${shops.length} салона: ${esc(shops.map((s) => s.name.replace(/^The /, "").split(" ")[0]).join(", "))}` : esc(shops[0].name)}</small></span>
       <span class="pr">${t.price ? fmt(t.price) : ""}</span>
     </button>`).join("");
-  results.querySelectorAll(".ri").forEach((b) => (b.onclick = () => { buzz(); q.blur(); openViewer(shown.map((h) => [h.t, h.shops[0]]), +b.dataset.i); }));
+  results.querySelectorAll(".ri[data-i]").forEach((b) => (b.onclick = () => { buzz(); q.blur(); openViewer(shown.map((h) => [h.t, h.shops[0]]), +b.dataset.i); }));
+  results.querySelectorAll(".ri[data-b]").forEach((el) => (el.onclick = () => {
+    buzz(); q.blur(); $("#closeSearch").click();
+    const b = B.find((x) => x.id === +el.dataset.b);
+    setMode("places"); selectBuilding(b, false); flyTo(b.cx, b.cy, 1, 0.42, 1100);
+  }));
 }
 function dimPins(v) {
   SHOPS.forEach((s) => s.pin.classList.toggle("dim", !!v && !s.tattoos.some((t) => t.name.toLowerCase().includes(v)) && !(s.name + s.area + s.style).toLowerCase().includes(v)));
 }
 
 function credits() {
-  return `<div class="credits">Карта © Rockstar Games — официальный постер Leonida с rockstargames.com. Точки расставлены вручную по описаниям гайдов.<br>
+  return `<div class="credits">Карта и дома: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB</a> — GTA VI Map Tiles и GTA VI Landmarks Data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Изменения: тайлы взяты только для суши, синие дома найдены автоматически по цвету. Игра © Rockstar Games.<br>
     Эскизы вырезаны из скриншотов игрового меню HowToVideoGame; также изображения vice.city и GTA Playbook — © их авторы / Rockstar Games, загружаются с сайтов-источников. Часть данных — <a href="https://meowdb.com/gta6/tattoos" target="_blank" rel="noopener">NiaDB (meowdb.com)</a>.<br>
     Источники: ${SOURCES.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n.split(" —")[0]}</a>`).join(" · ")}.<br>
     Фанатский проект, не связан с Rockstar Games или Take-Two.</div>`;
 }
+
+/* =====================================================================
+   РЕЖИМ «ГДЕ Я БЫЛ»: синие дома (можно войти) — отмечаем посещённые
+   ===================================================================== */
+// Дома из places.js → объекты. Ключ — центр дома: он не меняется, даже если список пересоберут.
+const B = BUILDINGS.map(([id, cx, cy, area, name, d, flat]) => {
+  const pts = []; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i < flat.length; i += 2) {
+    pts.push([flat[i], flat[i + 1]]);
+    x0 = Math.min(x0, flat[i]); x1 = Math.max(x1, flat[i]); y0 = Math.min(y0, flat[i + 1]); y1 = Math.max(y1, flat[i + 1]);
+  }
+  return { id, key: cx + ":" + cy, cx, cy, area, name, district: DISTRICTS[d] || "Леонида", pts, box: [x0, y0, x1, y1] };
+});
+// Сетка 256×256 м для быстрого поиска дома под пальцем
+const GRID = new Map(), CELL = 256;
+B.forEach((b) => {
+  for (let gy = Math.floor(b.box[1] / CELL); gy <= Math.floor(b.box[3] / CELL); gy++)
+    for (let gx = Math.floor(b.box[0] / CELL); gx <= Math.floor(b.box[2] / CELL); gx++) {
+      const k = gx + "," + gy; if (!GRID.has(k)) GRID.set(k, []); GRID.get(k).push(b);
+    }
+});
+const inside = (pts, x, y) => { // точка внутри многоугольника (метод лучей)
+  let r = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++)
+    if ((pts[i][1] > y) !== (pts[j][1] > y) && x < ((pts[j][0] - pts[i][0]) * (y - pts[i][1])) / (pts[j][1] - pts[i][1]) + pts[i][0]) r = !r;
+  return r;
+};
+function buildingAt(wx, wy) {
+  const tol = 16 / cam.s; // промах до 16 экранных px — берём ближайший дом
+  let best = null, bd = tol;
+  for (let gy = Math.floor((wy - tol) / CELL); gy <= Math.floor((wy + tol) / CELL); gy++)
+    for (let gx = Math.floor((wx - tol) / CELL); gx <= Math.floor((wx + tol) / CELL); gx++)
+      (GRID.get(gx + "," + gy) || []).forEach((b) => {
+        if (inside(b.pts, wx, wy)) { best = b; bd = -1; return; }
+        if (bd < 0) return;
+        const dx = Math.max(b.box[0] - wx, 0, wx - b.box[2]), dy = Math.max(b.box[1] - wy, 0, wy - b.box[3]), d = Math.hypot(dx, dy);
+        if (d < bd) { best = b; bd = d; }
+      });
+  return best;
+}
+
+// Посещённые дома хранятся только на этом телефоне (localStorage)
+const visited = new Set(JSON.parse(localStorage.getItem("ink.visited") || "[]"));
+const saveVisited = () => localStorage.setItem("ink.visited", JSON.stringify([...visited]));
+let selB = null;
+
+// Рисуем посещённые (зелёные) и выбранный (розовый контур) дома поверх карты
+const cv = $("#bld"), ctx = cv.getContext("2d");
+function drawBuildings() {
+  const dpr = devicePixelRatio || 1;
+  if (cv.width !== innerWidth * dpr) { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+  const path = (b) => { ctx.beginPath(); b.pts.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](x * cam.s + cam.x, y * cam.s + cam.y)); ctx.closePath(); };
+  const onScreen = (b) => b.box[2] * cam.s + cam.x > -20 && b.box[0] * cam.s + cam.x < innerWidth + 20 && b.box[3] * cam.s + cam.y > -20 && b.box[1] * cam.s + cam.y < innerHeight + 20;
+  ctx.lineJoin = "round";
+  B.forEach((b) => {
+    if (!visited.has(b.key) || !onScreen(b)) return;
+    path(b); ctx.fillStyle = "rgba(53,224,138,.85)"; ctx.fill();
+    ctx.lineWidth = cam.s < 0.15 ? 3 : 1.5; ctx.strokeStyle = cam.s < 0.15 ? "#35e08a" : "#fff"; ctx.stroke(); // издалека — жирная точка
+  });
+  if (selB && mode === "places") {
+    path(selB); ctx.fillStyle = "rgba(255,95,162,.3)"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = "#ff5fa2"; ctx.stroke();
+  }
+}
+
+function placeTap(px, py) {
+  const b = buildingAt((px - cam.x) / cam.s, (py - cam.y) / cam.s);
+  if (!b) { selB = null; drawCard(); drawBuildings(); return; }
+  buzz(); selectBuilding(b, cam.s < 0.5);
+}
+function selectBuilding(b, zoom) {
+  selB = b; drawCard();
+  if (zoom) flyTo(b.cx, b.cy, Math.max(cam.s, 0.9), 0.42, 700); else drawBuildings();
+}
+function drawCard() {
+  const n = B.filter((b) => visited.has(b.key)).length;
+  $("#pN").textContent = n; $("#pT").textContent = B.length.toLocaleString("ru-RU");
+  const pct = (n / B.length) * 100;
+  $("#pP").textContent = (pct > 0 && pct < 10 ? pct.toFixed(1) : Math.round(pct)) + "%";
+  $("#pBar").style.width = (n / B.length) * 100 + "%";
+  if (!selB) {
+    $("#pCard").innerHTML = `<div class="hint"><i></i><span>Тёмно-синие дома на карте открыты для входа. Нажмите на дом, чтобы отметить, что вы там были.</span></div>`;
+    return;
+  }
+  const v = visited.has(selB.key);
+  $("#pCard").innerHTML = `<div class="bcard">
+    <div class="kick">${esc(selB.district)}</div>
+    <h3>${selB.name ? esc(selB.name) : "Дом без названия"}</h3>
+    <div class="mt">Можно войти · площадь ≈ ${selB.area.toLocaleString("ru-RU")} м²</div>
+    <div class="acts">
+      <button class="bigBtn press ${v ? "done" : ""}" id="markBtn">${v ? "✓ Я тут был · убрать" : "Я тут был"}</button>
+      <button class="ghost press" id="unsel" aria-label="Закрыть">✕</button>
+    </div></div>`;
+  $("#markBtn").onclick = () => {
+    const was = visited.has(selB.key);
+    was ? visited.delete(selB.key) : visited.add(selB.key);
+    saveVisited(); buzz(was ? 8 : [10, 40, 18]);
+    if (!was) toast(`+1 · посещено ${visited.size}`);
+    drawCard(); drawBuildings();
+  };
+  $("#unsel").onclick = () => { selB = null; drawCard(); drawBuildings(); };
+}
+function toast(t) {
+  const el = $("#toast"); el.textContent = t; el.classList.add("on");
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+function setMode(m) {
+  mode = m; document.body.classList.toggle("places", m === "places");
+  $("#modeSw").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
+  closeSheet();
+  if (m === "places") { drawCard(); history.replaceState(null, "", "#places"); }
+  else { selB = null; history.replaceState(null, "", location.pathname); }
+  drawBuildings();
+}
+$("#modeSw").querySelectorAll("button").forEach((b) => (b.onclick = () => { if (b.dataset.m !== mode) { buzz(); setMode(b.dataset.m); } }));
+drawCard();
 
 /* =====================================================================
    СТАРТ
@@ -705,20 +910,21 @@ function start() {
   setTimeout(() => {
     $("#splash").classList.add("done");
     setTimeout(() => $("#splash").remove(), 1200); // убираем заставку из DOM после анимации
+    if (location.hash === "#places") { setMode("places"); home(); return; }
     const fromHash = SHOPS.find((s) => s.id === location.hash.slice(1));
     if (fromHash) { openShop(fromHash); return; }
     // Облёт к Вайс-Сити, где больше всего салонов
     const first = SHOPS.find((s) => s.id === "dominion");
     selectPin(first); scrollRailTo(first, false);
-    flyTo(1980, 1900, 0.5, 0.36, 1800);
+    const [vx, vy] = gameToWorld(-750, 700);
+    flyTo(vx, vy, 0.1, 0.36, 1800);
   }, 900);
 }
-const base = $("#baseImg");
+// Ждём подложку (тайлы зума 2), но не дольше 3,5 с
 let started = false;
 const once = () => { if (!started) { started = true; start(); } };
-base.onload = once; base.onerror = once;
+Promise.all([...tileEls.values()].map((im) => new Promise((r) => { im.complete ? r() : (im.addEventListener("load", r), im.addEventListener("error", r)); }))).then(once);
 setTimeout(once, 3500);
-base.src = MAP_URL(1920);
 addEventListener("resize", () => { minS = fitScale() * 0.8; clampCam(); render(); });
 </script>
 </body>
