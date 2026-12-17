@@ -64,18 +64,16 @@
 
   /* ============ КАРТА ============ */
   #map { position: fixed; inset: 0; overflow: hidden; touch-action: none; background: #2f90b0; } /* цвет моря на игровой карте */
-  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  /* Карта рисуется на холсте размером с экран (так не тратится память телефона), метки — поверх */
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #world { position: absolute; inset: 0; pointer-events: none; z-index: 1; --inv: 1; }
+  #world .pin { pointer-events: auto; }
   /* Тайлы игровой карты GTADB: грузятся по мере нужды, разные зумы лежат друг на друге (чем точнее — тем выше) */
-  #tiles { position: absolute; left: 0; top: 0; z-index: 0; } /* свой слой: тайлы всегда под метками */
-  #tiles img { position: absolute; display: block; pointer-events: none; opacity: 0; transition: opacity .3s; }
-  #tiles img.ok { opacity: 1; }
-  /* Слой отмеченных домов: canvas в экранных координатах, перерисовывается вместе с камерой */
-  #bld { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
   #grade { position: fixed; inset: 0; pointer-events: none; z-index: 2;
     background: linear-gradient(180deg, rgba(255,95,162,.16) 0%, transparent 26%, transparent 60%, rgba(11,10,16,.7) 100%),
                 radial-gradient(130% 80% at 50% 45%, transparent 55%, rgba(11,10,16,.55) 100%); }
 
-  /* Метка салона: круг-«блип» с номером. --inv = 1/масштаб, чтобы метки не росли при зуме */
+  /* Метка салона: круг-«блип» с номером (метки в экранных координатах, при зуме не растут) */
   .pin { position: absolute; width: 0; height: 0; z-index: 1; }
   .pin .p { position: absolute; left: 0; top: 0; transform: translate(-50%, -18px) scale(var(--inv)); transform-origin: 50% 18px; display: flex; flex-direction: column; align-items: center; }
   .blip { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; position: relative;
@@ -298,7 +296,7 @@
   setTimeout(appFail, 9000);
 </script>
 
-<div id="map"><div id="world"><div id="tiles"></div></div><canvas id="bld"></canvas></div>
+<div id="map"><canvas id="cv"></canvas><div id="world"></div></div>
 <div id="grade"></div>
 
 <div class="top">
@@ -341,10 +339,10 @@
   <div id="results"></div>
 </div>
 
-<script src="tattoos.js?v=5"></script>
-<script src="crops.js?v=5"></script>
-<script src="places.js?v=5"></script>
-<script src="data.js?v=5"></script>
+<script src="tattoos.js?v=6"></script>
+<script src="crops.js?v=6"></script>
+<script src="places.js?v=6"></script>
+<script src="data.js?v=6"></script>
 <script>
 ZONES["?"] = "Зона не указана";
 const $ = (s) => document.querySelector(s);
@@ -388,7 +386,6 @@ const best = (s, n) => [...s.tattoos].filter((t) => t.crop || t.src === "v").sor
    КАМЕРА КАРТЫ
    ===================================================================== */
 const mapEl = $("#map"), world = $("#world");
-world.style.width = MAP_W + "px"; world.style.height = MAP_H + "px";
 const cam = { x: 0, y: 0, s: 0.2 };
 let minS = 0.02, maxS = 2, anim = null, vel = { x: 0, y: 0 };  // масштаб = экранных px на игровой метр
 
@@ -399,10 +396,10 @@ function clampCam() {
   cam.y = h + py * 2 < innerHeight ? (innerHeight - h) / 2 : Math.min(py, Math.max(innerHeight - h - py, cam.y));
 }
 function render() {
-  world.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.s})`;
-  world.style.setProperty("--inv", 1 / cam.s);
+  // метки салонов ставим в экранные координаты
+  SHOPS.forEach((s) => s.pin && (s.pin.style.transform = `translate3d(${s.x * cam.s + cam.x}px, ${s.y * cam.s + cam.y}px, 0)`));
   mapEl.classList.toggle("labels", cam.s > 0.16);
-  updateTiles(); drawBuildings();
+  requestDraw();
 }
 function zoomAt(px, py, ns) {
   ns = Math.max(minS, Math.min(maxS, ns));
@@ -488,32 +485,44 @@ function smoothZoom(px, py, ns) {
 }
 mapEl.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, cam.s * Math.exp(-e.deltaY * 0.0015)); clampCam(); render(); }, { passive: false });
 
-/* Тайлы: берём зум, при котором пиксель тайла ≈ пикселю экрана, и показываем только видимые.
-   Зум 2 (вся карта) лежит всегда — подложка, пока грузятся точные тайлы. */
-const tileLayer = $("#tiles"), tileEls = new Map();
-function addTile(z, y, x) {
+/* Тайлы: берём зум, при котором пиксель тайла ≈ пикселю экрана, и рисуем только видимые на холсте.
+   Зум 2 (вся карта, 49 картинок) держим всегда — подложка, пока грузятся точные тайлы. */
+const tileCache = new Map(); // "z/y-x" -> Image (порядок = давность использования)
+function getTile(z, y, x) {
   const k = `${z}/${y}-${x}`;
-  if (tileEls.has(k)) return tileEls.get(k);
-  const size = 256 * 2 ** (5 - z), im = new Image();
-  im.onload = () => im.classList.add("ok");
-  im.src = `tiles/${k}.jpg`;
-  im.style.cssText = `left:${x * size - TILE_ORIGIN[0]}px;top:${y * size - TILE_ORIGIN[1]}px;width:${size + 1}px;height:${size + 1}px;z-index:${z}`;
-  tileLayer.appendChild(im); tileEls.set(k, im);
+  let im = tileCache.get(k);
+  if (im) { tileCache.delete(k); tileCache.set(k, im); return im; } // освежаем «давность»
+  im = new Image(); im.onload = requestDraw; im.src = `tiles/${k}.jpg`;
+  tileCache.set(k, im);
+  // не больше ~80 точных тайлов в памяти: выкидываем самые старые
+  if (tileCache.size > 130) for (const [kk, ii] of tileCache) { if (tileCache.size <= 130) break; if (!kk.startsWith("2/")) { ii.src = ""; tileCache.delete(kk); } }
   return im;
 }
-TILES[2].split(",").forEach((t) => { const [y, x] = t.split("-"); addTile(2, +y, +x); });
-function updateTiles() {
-  const z = Math.max(2, Math.min(5, 5 + Math.ceil(Math.log2(cam.s * (devicePixelRatio || 1)) - 0.25)));
-  const want = new Set();
-  // нужный зум + на один грубее (чтобы при смене зума не было «дыр»)
-  for (const zz of z > 2 ? [z, z - 1] : [2]) {
-    const size = 256 * 2 ** (5 - zz);
+TILES[2].split(",").forEach((t) => { const [y, x] = t.split("-"); getTile(2, +y, +x); });
+
+const cv = $("#cv"), ctx = cv.getContext("2d");
+let drawQueued = false;
+function requestDraw() { if (!drawQueued) { drawQueued = true; requestAnimationFrame(draw); } }
+function draw() {
+  drawQueued = false;
+  const dpr = Math.min(devicePixelRatio || 1, 3);
+  if (cv.width !== Math.round(innerWidth * dpr) || cv.height !== Math.round(innerHeight * dpr)) { cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#2f90b0"; ctx.fillRect(0, 0, innerWidth, innerHeight); // море
+  ctx.imageSmoothingQuality = "high";
+  const z = Math.max(2, Math.min(5, 5 + Math.ceil(Math.log2(cam.s * dpr) - 0.25)));
+  // слои снизу вверх: подложка, на зум грубее (нет «дыр» при смене зума), нужный зум
+  [...new Set([2, Math.max(2, z - 1), z])].forEach((zz) => {
+    const size = 256 * 2 ** (5 - zz), sz = size * cam.s;
     const x0 = Math.floor((-cam.x / cam.s + TILE_ORIGIN[0]) / size), x1 = Math.floor(((innerWidth - cam.x) / cam.s + TILE_ORIGIN[0]) / size);
     const y0 = Math.floor((-cam.y / cam.s + TILE_ORIGIN[1]) / size), y1 = Math.floor(((innerHeight - cam.y) / cam.s + TILE_ORIGIN[1]) / size);
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (HAS[zz].has(`${y}-${x}`)) { addTile(zz, y, x); want.add(`${zz}/${y}-${x}`); }
-  }
-  // убираем невидимые тайлы (кроме подложки), чтобы не копить память
-  if (tileEls.size > 160) tileEls.forEach((im, k) => { if (!k.startsWith("2/") && !want.has(k)) { im.remove(); tileEls.delete(k); } });
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (!HAS[zz].has(`${y}-${x}`)) continue;
+      const im = getTile(zz, y, x);
+      if (im.complete && im.naturalWidth) ctx.drawImage(im, (x * size - TILE_ORIGIN[0]) * cam.s + cam.x, (y * size - TILE_ORIGIN[1]) * cam.s + cam.y, sz + 0.5, sz + 0.5);
+    }
+  });
+  drawMarks();
 }
 
 /* =====================================================================
@@ -525,11 +534,11 @@ SHOPS.forEach((s, i) => {
   s.top = best(s, 4);
   const pin = document.createElement("button");
   pin.className = "pin" + (s.ultimate ? " ult" : "");
-  pin.style.left = s.x + "px"; pin.style.top = s.y + "px";
   pin.innerHTML = `<div class="p"><span class="blip">${i + 1}</span><span class="tagl">${esc(s.name)}</span></div>`;
   pin.addEventListener("pointerdown", (e) => e.stopPropagation());
   pin.addEventListener("click", () => { buzz(); current === s ? openShop(s) : focusShop(s, true); });
   world.appendChild(pin); s.pin = pin;
+  pin.style.left = pin.style.top = "0";
 });
 
 const track = $("#track");
@@ -842,11 +851,9 @@ const saveVisited = () => localStorage.setItem("ink.visited", JSON.stringify([..
 let selB = null;
 
 // Рисуем посещённые (зелёные) и выбранный (розовый контур) дома поверх карты
-const cv = $("#bld"), ctx = cv.getContext("2d");
-function drawBuildings() {
-  const dpr = devicePixelRatio || 1;
-  if (cv.width !== innerWidth * dpr) { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+// (вызывается из draw() после тайлов)
+const drawBuildings = () => requestDraw();
+function drawMarks() {
   const path = (b) => { ctx.beginPath(); b.pts.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](x * cam.s + cam.x, y * cam.s + cam.y)); ctx.closePath(); };
   const onScreen = (b) => b.box[2] * cam.s + cam.x > -20 && b.box[0] * cam.s + cam.x < innerWidth + 20 && b.box[3] * cam.s + cam.y > -20 && b.box[1] * cam.s + cam.y < innerHeight + 20;
   ctx.lineJoin = "round";
@@ -939,7 +946,7 @@ function start() {
 // Ждём подложку (тайлы зума 2), но не дольше 3,5 с
 let started = false;
 const once = () => { if (!started) { started = true; start(); } };
-Promise.all([...tileEls.values()].map((im) => new Promise((r) => { im.complete ? r() : (im.addEventListener("load", r), im.addEventListener("error", r)); }))).then(once);
+Promise.all([...tileCache.values()].map((im) => new Promise((r) => { im.complete ? r() : (im.addEventListener("load", r), im.addEventListener("error", r)); }))).then(once);
 setTimeout(once, 3500);
 addEventListener("resize", () => { minS = fitScale() * 0.8; clampCam(); render(); });
 </script>
