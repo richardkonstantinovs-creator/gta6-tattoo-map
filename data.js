@@ -3,95 +3,95 @@
 //       FL передние ноги, LL/RL левая/правая нога, BLL/BRL задняя сторона ног.
 
 const ZONES = {
-  HN: "Голова и шея", T: "Торс", B: "Спина", LA: "Левая рука", RA: "Правая рука",
-  FL: "Ноги спереди", LL: "Левая нога", RL: "Правая нога",
-  BLL: "Левая нога сзади", BRL: "Правая нога сзади",
+  HN: "Head & neck", T: "Torso", B: "Back", LA: "Left arm", RA: "Right arm",
+  FL: "Front legs", LL: "Left leg", RL: "Right leg",
+  BLL: "Back left leg", BRL: "Back right leg",
 };
 
 const SHOPS = [
   {
     id: "mermaid", name: "The Inked Mermaid", area: "Key Lento", county: "Mariana County",
     style: "American Traditional", price: "$50 – $9 410",
-    where: "Северная часть Key Lento, в длинном здании у шоссе (на другом конце — Chuck's Tackle & Shot). Рядом с домом Джейсона из 1-й главы.",
+    where: "North Key Lento, in the long building by the highway (Chuck's Tackle & Shot is at the other end). Near Jason's house from Chapter 1.",
     shot: "https://gtaplaybook.com/wp-content/uploads/2026/11/own-2026-11-19-tattoo-storefront.jpg", shotSrc: "GTA Playbook",
-    extra: "Также 11–13 пирсингов ($50–$375).",
+    extra: "Also 11–13 piercings ($50–$375).",
   },
   {
     id: "layin", name: "Layin' Ink", area: "Hamlet", county: "Vice-Dale",
     style: "Black & Gray", price: "$450 – $7 560",
-    where: "Центр Hamlet, восточнее Boone Speedway.",
+    where: "Central Hamlet, east of Boone Speedway.",
     shot: "https://www.gta-xtreme.com/gta-6/location-images/locations-v1/gta-6-tattoo-shops-layin-ink-map.jpg", shotSrc: "GTA Xtreme",
   },
   {
     id: "dominion", name: "Dominion Ink", area: "Downtown, Vice City", county: "Vice-Dale",
     style: "Anime", price: "$55 – $14 700",
-    where: "Юго-запад Downtown у I-397: в одном плазе с Slinger Downtown Clothing и Electonick, к северу от спортзала Zenith.",
+    where: "Southwest Downtown by I-397: same plaza as Slinger Downtown Clothing and Electonick, north of Zenith gym.",
     shot: "https://www.gta-xtreme.com/gta-6/location-images/locations-v1/gta-6-tattoo-shops-dominion-ink-map.jpg", shotSrc: "GTA Xtreme",
-    extra: "Также грилзы: частичный $1 260, полный $4 000–$22 000.",
+    extra: "Also grills: partial $1,260, full $4,000–$22,000.",
   },
   {
     id: "hyper", name: "Hyper Ink", area: "Little Cuba, Vice City", county: "Vice-Dale",
     style: "Illustrative", price: "$70 – $13 990",
-    where: "Самый север Little Cuba, у границы с Rockridge, рядом с магазином Payday Loans из обучения.",
+    where: "Far north Little Cuba, on the Rockridge border, next to the Payday Loans store from the tutorial.",
     shot: "https://www.gta-xtreme.com/gta-6/location-images/locations-v1/gta-6-tattoo-shops-hyper-ink-map.jpg", shotSrc: "GTA Xtreme",
   },
   {
     id: "crossheart", name: "Cross My Heart Tattoos", area: "Crosstown, Vice City", county: "Vice-Dale",
     style: "New School", price: "$180 – $8 720",
-    where: "Запад Crosstown, к северу от Panos Plaza и магазина Down Town Pawn.",
+    where: "West Crosstown, north of Panos Plaza and Down Town Pawn.",
     shot: "https://www.gta-xtreme.com/gta-6/location-images/locations-v1/gta-6-tattoo-shops-cross-my-heart-map.jpg", shotSrc: "GTA Xtreme",
   },
   {
     id: "inkomplete", name: "Inkomplete Tattoo Co.", area: "Rockridge, Vice City", county: "Vice-Dale",
     style: "Old School", price: "$95 – $9 700",
-    where: "Север Rockridge, на границе с La Perle, рядом с Fabiola's Unisex Salon (восточнее Fleeca Field).",
+    where: "North Rockridge, on the La Perle border, next to Fabiola's Unisex Salon (east of Fleeca Field).",
     shot: "https://www.gta-xtreme.com/gta-6/location-images/locations-v1/gta-6-tattoo-shops-inkomplete-tattoo-co-map.jpg", shotSrc: "GTA Xtreme",
   },
   {
     id: "twaponya", name: "Twa Ponya Tattoo", area: "La Perle, Vice City", county: "Vice-Dale",
     style: "Neo-Traditional", price: "$45 – $8 600",
-    where: "Центр La Perle, к юго-западу от Aline's Thrift Store. (GTASixMap относит к Bohemia.)",
+    where: "Central La Perle, southwest of Aline's Thrift Store. (GTASixMap places it in Bohemia.)",
     shot: "https://www.gta-xtreme.com/gta-6/location-images/locations-v1/gta-6-tattoo-shops-twa-ponya-tattoo-map.jpg", shotSrc: "GTA Xtreme",
-    extra: "Также 22 пирсинга (от $45).",
+    extra: "Also 22 piercings (from $45).",
   },
   {
     id: "electric", name: "Electric Fang Tattoo", area: "Stockyard, Vice City", county: "Vice-Dale",
-    style: "New School (дизайны FAILE)", price: "$45 – $5 130", ultimate: true,
-    where: "Центр Stockyard (Hub Gallery, Coral Ave), рядом с секонд-хендом Dr. Froogal. Только в Ultimate Edition.",
+    style: "New School (FAILE designs)", price: "$45 – $5 130", ultimate: true,
+    where: "Central Stockyard (Hub Gallery, Coral Ave), next to Dr. Froogal thrift store. Ultimate Edition only.",
     shot: "https://www.gta-xtreme.com/gta-6/location-images/locations-v1/gta-6-tattoo-shops-electric-fang-tattoo-map.jpg", shotSrc: "GTA Xtreme",
   },
   {
     id: "blackspot", name: "Black Spot Tattoo", area: "Ocean Beach, Vice Beach", county: "Vice-Dale",
     style: "Geometric & Blackwork", price: "$55 – $14 500",
-    where: "Север Ocean Beach, чуть южнее Atlantic Court Garage.",
+    where: "North Ocean Beach, just south of Atlantic Court Garage.",
     shot: "https://www.gta-xtreme.com/gta-6/location-images/locations-v1/gta-6-tattoo-shops-black-spot-tattoo-map.jpg", shotSrc: "GTA Xtreme",
-    extra: "Также грилзы.",
+    extra: "Also grills.",
   },
   {
     id: "bloodsugar", name: "Blood Sugar Tattoo", area: "Ambrosia", county: "Kelly County",
     style: "Lettering", price: "$108 – $4 985",
-    where: "Север Ambrosia, рядом с парикмахерской и банком.",
+    where: "North Ambrosia, next to the barber and the bank.",
     shot: "https://www.gta-xtreme.com/gta-6/location-images/locations-v1/gta-6-tattoo-shops-blood-sugar-tattoo-map.jpg", shotSrc: "GTA Xtreme",
   },
   {
     id: "freedom", name: "Freedom Tattoo", area: "Port Gellhorn", county: "Kelly County",
     style: "Stick & Poke", price: "$170 – $3 290",
-    where: "Центр Port Gellhorn, чуть южнее трейлера Данка.",
+    where: "Central Port Gellhorn, just south of Dunk's trailer.",
     shot: "https://www.gta-xtreme.com/gta-6/location-images/locations-v1/gta-6-tattoo-shops-freedom-tattoo-map.jpg", shotSrc: "GTA Xtreme",
   },
 ];
 
 const SOURCES = [
-  ["GTA Playbook — тату и пирсинг", "https://gtaplaybook.com/gta6/guides/tattoos-and-piercings/"],
-  ["KeenGamer — все 11 салонов", "https://www.keengamer.com/articles/guides/gta-6-all-11-tattoo-shop-locations-and-matching-tattoos/"],
-  ["GTA Xtreme — карта салонов", "https://www.gta-xtreme.com/gta-6/locations/tattoo-shops"],
-  ["GameRant — локации салонов", "https://gamerant.com/gta-6-all-tattoo-shop-locations/"],
-  ["Timesaver — цены", "https://timesaver.gg/blog/gta-6-tattoos"],
-  ["HowToVideoGame — тату Джейсона", "https://howtovideogame.com/gta-6-jason-tattoos/"],
-  ["HowToVideoGame — тату Люсии", "https://howtovideogame.com/gta-6-lucia-tattoos/"],
-  ["vice.city — каталог тату", "https://vice.city/tattoos/"],
+  ["GTA Playbook — tattoos & piercings", "https://gtaplaybook.com/gta6/guides/tattoos-and-piercings/"],
+  ["KeenGamer — all 11 shops", "https://www.keengamer.com/articles/guides/gta-6-all-11-tattoo-shop-locations-and-matching-tattoos/"],
+  ["GTA Xtreme — shop map", "https://www.gta-xtreme.com/gta-6/locations/tattoo-shops"],
+  ["GameRant — shop locations", "https://gamerant.com/gta-6-all-tattoo-shop-locations/"],
+  ["Timesaver — prices", "https://timesaver.gg/blog/gta-6-tattoos"],
+  ["HowToVideoGame — Jason's tattoos", "https://howtovideogame.com/gta-6-jason-tattoos/"],
+  ["HowToVideoGame — Lucia's tattoos", "https://howtovideogame.com/gta-6-lucia-tattoos/"],
+  ["vice.city — tattoo catalog", "https://vice.city/tattoos/"],
   ["MeowDB / NiaDB", "https://meowdb.com/gta6/tattoos"],
-  ["GTADB — игровая карта и здания (CC BY 4.0)", "https://map.gtadb.org"],
+  ["GTADB — game map & buildings (CC BY 4.0)", "https://map.gtadb.org"],
 ];
 
 // Игровые координаты салонов (метры, как в GTADB: x — на восток, y — на север).
@@ -125,8 +125,8 @@ SHOPS.forEach((s) => {
   s.tattoos = TATTOOS[s.id].map(([zone, name, who, price, sig, src, file]) => ({
     zone, name, who, price, sig: !!sig, src,
     img: src === "n" ? null : IMG_BASE[src](file),
-    // для скриншота меню — рамка плитки с эскизом (из crops.js)
-    crop: src === "h" ? CROPS[file.split("/").pop().replace(".webp", "")] : null,
+    // для скриншота меню — вырезанная и увеличенная (Real-ESRGAN ×4) плитка с эскизом из папки sketches/
+    sketch: src === "h" ? "sketches/" + file.split("/").pop().replace(".webp", "").replace("gta-6-", "").replace("-tattoos-capture", "") + ".webp" : null,
     credit: IMG_CREDIT[src],
   }));
 });

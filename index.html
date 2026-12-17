@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>INK LEONIDA — тату-салоны GTA VI</title>
+<title>INK LEONIDA — GTA VI tattoo shops & places</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -33,15 +33,11 @@
   .press:active { transform: scale(.95); }
 
   /* ============ ЭСКИЗ ТАТУИРОВКИ (общий для всех экранов) ============
-     .sk — квадрат «бумаги». Внутри либо вырезанная плитка из скриншота меню
-     (картинка сдвинута и увеличена так, что видна только плитка), либо иконка. */
+     .sk — квадрат «бумаги». Внутри увеличенный эскиз, иконка или фото. */
   .sk { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--paper); border-radius: 14px; isolation: isolate; }
   .sk::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(60,40,10,.12), inset 0 0 30px rgba(120,90,40,.18); pointer-events: none; }
   .sk img { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .5s var(--ease); }
   .sk img.ok { opacity: 1; }
-  .sk i { position: absolute; inset: 0; background-repeat: no-repeat; opacity: 0; transition: opacity .5s var(--ease); filter: brightness(1.12) contrast(1.06); } /* плитка из меню: чуть светлее */
-  .sk i.ok { opacity: 1; }
-  .sk.c::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(225deg, var(--paper) 9.5%, transparent 9.7%); } /* прячем голубой уголок «новое» */
   .sk img.icon { inset: 10%; width: 80%; height: 80%; object-fit: contain; mix-blend-mode: multiply; filter: brightness(1.07); } /* иконка vice.city */
   .sk img.photo { width: 100%; height: 100%; object-fit: cover; }   /* фото персонажа */
   .sk .noimg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 12%; color: #5b4a2c;
@@ -321,7 +317,7 @@
   function appFail() {
     if (window.appStarted) return;
     var s = document.getElementById("splash");
-    if (s) s.insertAdjacentHTML("beforeend", '<div class="fail">Карта не загрузилась<button onclick="location.replace(location.pathname + \'?r=\' + Date.now() + location.hash)">Обновить</button></div>');
+    if (s) s.insertAdjacentHTML("beforeend", '<div class="fail">The map didn’t load<button onclick="location.replace(location.pathname + \'?r=\' + Date.now() + location.hash)">Reload</button></div>');
     window.appStarted = true;
   }
   window.addEventListener("error", function () { setTimeout(appFail, 50); });
@@ -335,28 +331,28 @@
   <button class="searchBtn glass press" id="openSearch">
     <span class="logo grad">INK</span><span class="sep"></span>
     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <span class="q" id="qHint">Найти тату</span>
+    <span class="q" id="qHint">Search tattoos or places</span>
   </button>
-  <button class="roundBtn glass press" id="homeBtn" aria-label="Вся карта"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="roundBtn glass press" id="homeBtn" aria-label="Whole map"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 
-<div class="modeSw glass" id="modeSw"><span class="knob"></span><button data-m="tattoo" class="on">Тату-салоны</button><button data-m="places">Где я был</button></div>
+<div class="modeSw glass" id="modeSw"><span class="knob"></span><button data-m="tattoo" class="on">Tattoo shops</button><button data-m="places">Places visited</button></div>
 
 <div id="placeBar" class="glass">
   <button class="pHead" id="pHead">
     <span class="ring"><svg viewBox="0 0 64 64"><defs><linearGradient id="rg"><stop offset="0" stop-color="#35e08a"/><stop offset="1" stop-color="#5ef0e0"/></linearGradient></defs>
       <circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" id="pRing" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"/></svg><b id="pP">0%</b></span>
-    <span class="pt"><small id="pRank">Новичок</small><b><em id="pN" style="font-style:normal">0</em> <span>/ <span id="pT"></span></span></b><span class="nx" id="pNext"></span></span>
+    <span class="pt"><small id="pRank">Rookie</small><b><em id="pN" style="font-style:normal">0</em> <span>/ <span id="pT"></span></span></b><span class="nx" id="pNext"></span></span>
     <span class="chev">▲</span>
   </button>
   <div id="pCard"></div>
-  <a class="attr" href="https://map.gtadb.org" target="_blank" rel="noopener">Карта и дома: GTADB · CC BY 4.0</a>
+  <a class="attr" href="https://map.gtadb.org" target="_blank" rel="noopener">Map & buildings: GTADB · CC BY 4.0</a>
 </div>
 <div id="zonesSheet"></div>
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
-<div id="rail"><div class="track" id="track"></div><div class="dots" id="dots"></div><a class="attr" href="https://map.gtadb.org" target="_blank" rel="noopener">Карта: GTADB · CC BY 4.0</a></div>
+<div id="rail"><div class="track" id="track"></div><div class="dots" id="dots"></div><a class="attr" href="https://map.gtadb.org" target="_blank" rel="noopener">Map: GTADB · CC BY 4.0</a></div>
 
 <div id="sheet">
   <div class="grab" id="grab"></div>
@@ -364,7 +360,7 @@
 </div>
 
 <div id="viewer">
-  <div class="vtop"><span class="vcount glass" id="vcount"></span><button class="xbtn glass" style="position:static" id="closeViewer" aria-label="Закрыть"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="vtop"><span class="vcount glass" id="vcount"></span><button class="xbtn glass" style="position:static" id="closeViewer" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="vtrack" id="vtrack"></div>
 </div>
 
@@ -372,53 +368,39 @@
   <div class="sbar">
     <label><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#9d95ad" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Skull, Rose, Dragon…" autocomplete="off" enterkeyhint="search"></label>
-    <button id="closeSearch">Отмена</button>
+    <button id="closeSearch">Cancel</button>
   </div>
   <div id="results"></div>
 </div>
 
-<script src="tattoos.js?v=7"></script>
-<script src="crops.js?v=7"></script>
-<script src="places.js?v=7"></script>
-<script src="data.js?v=7"></script>
+<script src="tattoos.js?v=8"></script>
+<script src="places.js?v=8"></script>
+<script src="data.js?v=8"></script>
 <script>
-ZONES["?"] = "Зона не указана";
+ZONES["?"] = "Body part unknown";
 const $ = (s) => document.querySelector(s);
 const fmt = (n) => "$" + n.toLocaleString("en-US");
 const buzz = (ms = 8) => navigator.vibrate && navigator.vibrate(ms);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const whoName = (w) => (w === "J" ? "Джейсон" : "Люсия");
+const whoName = (w) => (w === "J" ? "Jason" : "Lucia");
 const ARROW = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 
 // Игровая карта — тайлы GTADB (CC BY 4.0), лежат в папке tiles/{зум}/{y}-{x}.jpg
 const HAS = {}; for (const z in TILES) HAS[z] = new Set(TILES[z].split(","));
 
-/* Эскиз татуировки. Для скриншота меню показываем только выделенную плитку:
-   кадр ставим фоном, увеличенным в 1/w раз и сдвинутым так, что в квадрат попадает только плитка (x, y, w, h). */
+/* Эскиз татуировки: увеличенная плитка из sketches/ (для скриншотов меню), иконка vice.city,
+   фото персонажа или заглушка с названием */
 function sketch(t) {
   const load = `loading="lazy" decoding="async" onload="this.classList.add('ok')" alt=""`;
   let inner;
-  if (t.crop) {
-    const [x, y, w, h] = t.crop;
-    inner = `<i data-bg="${t.img}" style="background-size:${100 / w}% auto;background-position:${(x / (1 - w)) * 100}% ${(y / (1 - h)) * 100}%"></i>`;
-  } else if (t.src === "v") inner = `<img class="icon" src="${t.img}" ${load}>`;
+  if (t.sketch) inner = `<img class="photo" src="${t.sketch}" ${load}>`;
+  else if (t.src === "v") inner = `<img class="icon" src="${t.img}" ${load}>`;
   else if (t.img) inner = `<img class="photo" src="${t.img}" ${load}>`;
   else inner = `<span class="noimg">${esc(t.name)}</span>`;
-  return `<span class="sk${t.crop ? " c" : ""}">${inner}</span>`;
+  return `<span class="sk">${inner}</span>`;
 }
-// Ленивая подгрузка фоновых эскизов: грузим, когда элемент близко к экрану, затем плавно показываем
-const lazyIO = new IntersectionObserver((entries) => entries.forEach((e) => {
-  if (!e.isIntersecting) return;
-  const el = e.target, url = el.dataset.bg;
-  lazyIO.unobserve(el); delete el.dataset.bg;
-  const im = new Image();
-  im.onload = () => { el.style.backgroundImage = `url("${url}")`; el.classList.add("ok"); };
-  im.src = url;
-}), { rootMargin: "300px" });
-new MutationObserver(() => document.querySelectorAll("[data-bg]").forEach((el) => lazyIO.observe(el)))
-  .observe(document.body, { childList: true, subtree: true });
 // Лучшие эскизы салона для превью: сначала фирменные, только с картинкой-эскизом
-const best = (s, n) => [...s.tattoos].filter((t) => t.crop || t.src === "v").sort((a, b) => b.sig - a.sig || b.price - a.price).slice(0, n);
+const best = (s, n) => [...s.tattoos].filter((t) => t.sketch || t.src === "v").sort((a, b) => b.sig - a.sig || b.price - a.price).slice(0, n);
 
 /* =====================================================================
    КАМЕРА КАРТЫ
@@ -588,7 +570,7 @@ track.innerHTML = SHOPS.map((s) => `
       <span class="go">${ARROW}</span>
     </button>
     <div class="row">${s.top.map((t) => `<button class="press" data-t="${s.tattoos.indexOf(t)}">${sketch(t)}</button>`).join("")}
-      <button class="more press"><span><b>${s.tattoos.length}</b>тату</span></button></div>
+      <button class="more press"><span><b>${s.tattoos.length}</b>tattoos</span></button></div>
   </div>`).join("");
 $("#dots").innerHTML = SHOPS.map(() => "<i></i>").join("");
 track.querySelectorAll(".post").forEach((c) => {
@@ -641,21 +623,21 @@ function openShop(s) {
   const prices = s.tattoos.map((t) => t.price).filter(Boolean);
   const fan = best(s, 3);
   sc.innerHTML = `
-    <div class="hero"><button class="xbtn glass" id="closeSheet" aria-label="Закрыть"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="fan">${[fan[1], fan[0], fan[2]].filter(Boolean).map(sketch).join("")}</div></div>
+    <div class="hero"><button class="xbtn glass" id="closeSheet" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="fan">${[fan[1], fan[0], fan[2]].filter(Boolean).map(sketch).join("")}</div></div>
     <div class="head">
-      <div class="kick">Салон ${s.num} · ${esc(s.county)}</div>
+      <div class="kick">Shop ${s.num} · ${esc(s.county)}</div>
       <h2>${esc(s.name)}</h2>
       <div class="tags"><span class="chip hot">${esc(s.style)}</span><span class="chip">${esc(s.area)}</span>${s.ultimate ? '<span class="chip gold">Ultimate Edition</span>' : ""}</div>
-      <div class="info"><div class="t">${esc(s.where)}${s.extra ? `<small>${esc(s.extra)}</small>` : ""}</div><button id="onMap">На карте</button></div>
+      <div class="info"><div class="t">${esc(s.where)}${s.extra ? `<small>${esc(s.extra)}</small>` : ""}</div><button id="onMap">On map</button></div>
       <div class="sum">
-        <div><b class="grad">${s.tattoos.length}</b><span>тату</span></div>
-        <div><b>${s.tattoos.filter((t) => t.sig).length}</b><span>фирменных</span></div>
-        <div><b>${fmt(Math.min(...prices))}–${fmt(Math.max(...prices))}</b><span>цены</span></div>
+        <div><b class="grad">${s.tattoos.length}</b><span>tattoos</span></div>
+        <div><b>${s.tattoos.filter((t) => t.sig).length}</b><span>signature</span></div>
+        <div><b>${fmt(Math.min(...prices))}–${fmt(Math.max(...prices))}</b><span>prices</span></div>
       </div>
     </div>
     <div class="filters">
       <div class="seg" id="seg"><span class="knob"></span>
-        <button data-w="all" class="on">Все</button><button data-w="J">Джейсон</button><button data-w="L">Люсия</button>
+        <button data-w="all" class="on">All</button><button data-w="J">Jason</button><button data-w="L">Lucia</button>
       </div>
       <div class="zones" id="zones"></div>
     </div>
@@ -684,7 +666,7 @@ const visible = (s) => s.tattoos.filter((t) => filt.who === "all" || t.who === f
 function drawZones(s) {
   const order = Object.keys(ZONES);
   const zs = [...new Set(visible(s).map((t) => t.zone))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-  $("#zones").innerHTML = `<button data-z="all" class="on">Всё тело</button>` + zs.map((z) => `<button data-z="${z}">${ZONES[z]}</button>`).join("");
+  $("#zones").innerHTML = `<button data-z="all" class="on">Whole body</button>` + zs.map((z) => `<button data-z="${z}">${ZONES[z]}</button>`).join("");
   $("#zones").querySelectorAll("button").forEach((b) => (b.onclick = () => {
     buzz(); filt.zone = b.dataset.z;
     $("#zones").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
@@ -695,7 +677,7 @@ function tcard(t, i) {
   return `<button class="tc press ${t.sig ? "sig" : ""}" data-i="${i}" style="animation-delay:${Math.min(i % 12, 10) * 30}ms">
     <span style="position:relative;display:block">${sketch(t)}${t.sig ? '<span class="star">★</span>' : ""}</span>
     <span class="nm">${esc(t.name)}</span>
-    <span class="mt"><span class="who ${t.who}">${t.who === "J" ? "Д" : "Л"}</span>${t.price ? `<b>${fmt(t.price)}</b>` : ""}${filt.zone === "all" ? ` · ${ZONES[t.zone]}` : ""}</span>
+    <span class="mt"><span class="who ${t.who}">${t.who === "J" ? "J" : "L"}</span>${t.price ? `<b>${fmt(t.price)}</b>` : ""}${filt.zone === "all" ? ` · ${ZONES[t.zone]}` : ""}</span>
   </button>`;
 }
 // Список: сначала фирменные (Signature), потом остальной каталог
@@ -705,9 +687,9 @@ function drawList(s) {
     .sort((a, b) => b.sig - a.sig || order.indexOf(a.zone) - order.indexOf(b.zone) || a.price - b.price);
   const sig = list.filter((t) => t.sig), std = list.filter((t) => !t.sig);
   let html = "";
-  if (sig.length) html += `<div class="sect">Фирменные <span>${sig.length}</span></div><div class="grid">${sig.map((t, i) => tcard(t, i)).join("")}</div>`;
-  if (std.length) html += `<div class="sect">Каталог <span>${std.length}</span></div><div class="grid">${std.map((t, i) => tcard(t, i + sig.length)).join("")}</div>`;
-  $("#list").innerHTML = html || `<div class="empty">Ничего не найдено</div>`;
+  if (sig.length) html += `<div class="sect">Signature <span>${sig.length}</span></div><div class="grid">${sig.map((t, i) => tcard(t, i)).join("")}</div>`;
+  if (std.length) html += `<div class="sect">Catalog <span>${std.length}</span></div><div class="grid">${std.map((t, i) => tcard(t, i + sig.length)).join("")}</div>`;
+  $("#list").innerHTML = html || `<div class="empty">Nothing found</div>`;
   $("#list").querySelectorAll(".tc").forEach((b) => (b.onclick = () => { buzz(); openViewer(list.map((t) => [t, s]), +b.dataset.i); }));
 }
 
@@ -741,15 +723,15 @@ function openViewer(list, i) {
     <div class="vw">
       <div class="art">${sketch(t)}</div>
       <div class="cap">
-        <div class="row"><span class="chip" style="background:${t.who === "J" ? "#4f7bff" : "var(--pink)"}">${whoName(t.who)}</span>${t.sig ? '<span class="chip hot">★ Фирменная</span>' : ""}<span class="chip">${ZONES[t.zone]}</span></div>
+        <div class="row"><span class="chip" style="background:${t.who === "J" ? "#4f7bff" : "var(--pink)"}">${whoName(t.who)}</span>${t.sig ? '<span class="chip hot">★ Signature</span>' : ""}<span class="chip">${ZONES[t.zone]}</span></div>
         <h3>${esc(t.name)}</h3>
         <div class="shop">${esc(s.name)} · ${esc(s.area.split(",")[0])}</div>
         <div class="acts">
           ${t.price ? `<span class="price">${fmt(t.price)}</span>` : ""}
-          ${t.crop ? `<button class="btn2" data-k="${k}">Скрин из игры</button>` : ""}
-          ${t.img ? "" : `<a class="btn2" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent("GTA 6 " + t.name + " tattoo")}">Найти в Google</a>`}
+          ${t.sketch ? `<button class="btn2" data-k="${k}">Game screenshot</button>` : ""}
+          ${t.img ? "" : `<a class="btn2" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent("GTA 6 " + t.name + " tattoo")}">Search Google</a>`}
         </div>
-        ${t.credit ? `<div class="credit">Изображение: ${t.credit} · © Rockstar Games</div>` : ""}
+        ${t.credit ? `<div class="credit">Image: ${t.credit}${t.sketch ? " (upscaled)" : ""} · © Rockstar Games</div>` : ""}
       </div>
     </div>`).join("");
   // «Скрин из игры»: меняем эскиз на исходный кадр меню и обратно
@@ -760,12 +742,12 @@ function openViewer(list, i) {
     art.style.width = orig ? "auto" : "";
     art.innerHTML = orig ? `<img class="orig" src="${t.img}" alt="">` : sketch(t);
     
-    b.textContent = orig ? "Эскиз" : "Скрин из игры";
+    b.textContent = orig ? "Sketch" : "Game screenshot";
   }));
   viewer.classList.add("open");
   requestAnimationFrame(() => { vtrack.scrollLeft = i * innerWidth; updCount(); });
 }
-function updCount() { $("#vcount").textContent = `${Math.round(vtrack.scrollLeft / innerWidth) + 1} из ${vList.length}`; }
+function updCount() { $("#vcount").textContent = `${Math.round(vtrack.scrollLeft / innerWidth) + 1} of ${vList.length}`; }
 vtrack.addEventListener("scroll", updCount, { passive: true });
 $("#closeViewer").onclick = () => viewer.classList.remove("open");
 (function () { // свайп вниз закрывает
@@ -784,7 +766,7 @@ $("#closeViewer").onclick = () => viewer.classList.remove("open");
    ===================================================================== */
 const search = $("#search"), q = $("#q"), results = $("#results");
 const TOTAL = SHOPS.reduce((n, s) => n + s.tattoos.length, 0);
-$("#qHint").textContent = "Найти тату или место";
+$("#qHint").textContent = "Search tattoos or places";
 $("#openSearch").onclick = () => { buzz(); search.classList.add("open"); drawResults(); setTimeout(() => q.focus(), 60); };
 $("#closeSearch").onclick = () => { search.classList.remove("open"); q.value = ""; q.blur(); dimPins(""); };
 q.addEventListener("input", drawResults);
@@ -794,8 +776,8 @@ function drawResults() {
   dimPins(v);
   if (!v) {
     const ideas = ["Skull", "Rose", "Tiger", "Dragon", "Snake", "Butterfly", "Heart", "Vice", "Mermaid", "Dice"];
-    results.innerHTML = `<div class="sect">Популярное</div><div class="sugg">${ideas.map((w) => `<button>${w}</button>`).join("")}</div>
-      <div class="sect">Все салоны</div>
+    results.innerHTML = `<div class="sect">Popular</div><div class="sugg">${ideas.map((w) => `<button>${w}</button>`).join("")}</div>
+      <div class="sect">All shops</div>
       <div class="shops">${SHOPS.map((s) => `<button data-shop="${s.id}"><span class="n">${+s.num}</span><span class="m"><b>${esc(s.name)}</b><small>${esc(s.area.split(",")[0])} · ${esc(s.style.split(" (")[0])}</small></span><small>${s.tattoos.length}</small></button>`).join("")}</div>`;
     results.querySelectorAll(".sugg button").forEach((b) => (b.onclick = () => { q.value = b.textContent; drawResults(); }));
     results.querySelectorAll(".shops button").forEach((b) => (b.onclick = () => { search.classList.remove("open"); openShop(SHOPS.find((s) => s.id === b.dataset.shop)); }));
@@ -816,13 +798,13 @@ function drawResults() {
   const shown = hits.slice(0, 160);
   // Дома, в которые можно войти, — по названию из GTADB
   const places = B.filter((b) => b.name && (b.name + " " + b.district).toLowerCase().includes(v)).slice(0, 12);
-  results.innerHTML = (places.length ? `<div class="sect">Места <span>${places.length}</span></div>` + places.map((b) => `
+  results.innerHTML = (places.length ? `<div class="sect">Places <span>${places.length}</span></div>` + places.map((b) => `
     <button class="ri" data-b="${b.id}"><span class="sq ${visited.has(b.key) ? "v" : ""}">${visited.has(b.key) ? "✓" : "🏠"}</span>
-      <span class="m"><b>${esc(b.name)}</b><small>${esc(b.district)}</small><small>${visited.has(b.key) ? "Вы тут были" : "Можно войти"}</small></span></button>`).join("") : "") +
-    `<div class="sect">Тату <span>${hits.length}</span></div>` + shown.map(({ t, shops }, i) => `
+      <span class="m"><b>${esc(b.name)}</b><small>${esc(b.district)}</small><small>${visited.has(b.key) ? "Visited" : "Enterable"}</small></span></button>`).join("") : "") +
+    `<div class="sect">Tattoos <span>${hits.length}</span></div>` + shown.map(({ t, shops }, i) => `
     <button class="ri" data-i="${i}" style="animation-delay:${Math.min(i, 10) * 25}ms">
       ${sketch(t)}
-      <span class="m"><b>${esc(t.name)}</b><small>${whoName(t.who)} · ${ZONES[t.zone]}</small><small>${shops.length > 1 ? `${shops.length} салона: ${esc(shops.map((s) => s.name.replace(/^The /, "").split(" ")[0]).join(", "))}` : esc(shops[0].name)}</small></span>
+      <span class="m"><b>${esc(t.name)}</b><small>${whoName(t.who)} · ${ZONES[t.zone]}</small><small>${shops.length > 1 ? `${shops.length} shops: ${esc(shops.map((s) => s.name.replace(/^The /, "").split(" ")[0]).join(", "))}` : esc(shops[0].name)}</small></span>
       <span class="pr">${t.price ? fmt(t.price) : ""}</span>
     </button>`).join("");
   results.querySelectorAll(".ri[data-i]").forEach((b) => (b.onclick = () => { buzz(); q.blur(); openViewer(shown.map((h) => [h.t, h.shops[0]]), +b.dataset.i); }));
@@ -837,10 +819,10 @@ function dimPins(v) {
 }
 
 function credits() {
-  return `<div class="credits">Карта и дома: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB</a> — GTA VI Map Tiles и GTA VI Landmarks Data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Изменения: тайлы взяты только для суши, синие дома найдены автоматически по цвету. Игра © Rockstar Games.<br>
-    Эскизы вырезаны из скриншотов игрового меню HowToVideoGame; также изображения vice.city и GTA Playbook — © их авторы / Rockstar Games, загружаются с сайтов-источников. Часть данных — <a href="https://meowdb.com/gta6/tattoos" target="_blank" rel="noopener">NiaDB (meowdb.com)</a>.<br>
-    Источники: ${SOURCES.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n.split(" —")[0]}</a>`).join(" · ")}.<br>
-    Фанатский проект, не связан с Rockstar Games или Take-Two.</div>`;
+  return `<div class="credits">Map & buildings: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB</a> — GTA VI Map Tiles and GTA VI Landmarks Data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changes: land tiles only; enterable (dark blue) buildings detected automatically by color. Game © Rockstar Games.<br>
+    Tattoo sketches are cropped from HowToVideoGame menu screenshots and upscaled ×4 with Real-ESRGAN; other images from vice.city and GTA Playbook — © their owners / Rockstar Games. Some data — <a href="https://meowdb.com/gta6/tattoos" target="_blank" rel="noopener">NiaDB (meowdb.com)</a>.<br>
+    Sources: ${SOURCES.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n.split(" —")[0]}</a>`).join(" · ")}.<br>
+    Fan project, not affiliated with Rockstar Games or Take-Two.</div>`;
 }
 
 /* =====================================================================
@@ -853,7 +835,7 @@ const B = BUILDINGS.map(([id, cx, cy, area, name, d, flat, zone]) => {
     pts.push([flat[i], flat[i + 1]]);
     x0 = Math.min(x0, flat[i]); x1 = Math.max(x1, flat[i]); y0 = Math.min(y0, flat[i + 1]); y1 = Math.max(y1, flat[i + 1]);
   }
-  return { id, key: cx + ":" + cy, cx, cy, area, name, district: DISTRICTS[d] || "Леонида", zone, pts, box: [x0, y0, x1, y1] };
+  return { id, key: cx + ":" + cy, cx, cy, area, name, district: DISTRICTS[d] || "Leonida", zone, pts, box: [x0, y0, x1, y1] };
 });
 // Сетка 256×256 м для быстрого поиска дома под пальцем
 const GRID = new Map(), CELL = 256;
@@ -892,7 +874,7 @@ let selB = null;
 // Зоны (районы) с прогрессом и звания — чтобы хотелось закрыть всю карту
 const Z = ZONES_P.map(([name, cx, cy, x0, y0, x1, y1], i) => ({ name, cx, cy, box: [x0, y0, x1, y1], list: B.filter((b) => b.zone === i) }));
 const zDone = (z) => z.list.filter((b) => visited.has(b.key)).length;
-const RANKS = [[0, "Новичок"], [5, "Турист"], [25, "Гость Вайс-Сити"], [75, "Исследователь"], [150, "Местный"], [300, "Знаток Леониды"], [550, "Легенда"], [B.length, "Хозяин Леониды"]];
+const RANKS = [[0, "Rookie"], [5, "Tourist"], [25, "Vice City Guest"], [75, "Explorer"], [150, "Local"], [300, "Leonida Insider"], [550, "Legend"], [B.length, "King of Leonida"]];
 const rankOf = (n) => RANKS.filter(([t]) => n >= t).pop();
 
 /* Рисуем дома поверх карты (из draw()):
@@ -966,7 +948,7 @@ function nearestUnvisited(x, y, except) {
 function goNext(from) {
   const c = from || { cx: (innerWidth / 2 - cam.x) / cam.s, cy: (innerHeight * 0.4 - cam.y) / cam.s };
   const b = nearestUnvisited(c.cx, c.cy, from);
-  if (!b) { toast("Вы были везде! 🏆", true); return; }
+  if (!b) { toast("You've been everywhere! 🏆", true); return; }
   buzz(); selB = b; drawCard(); flyTo(b.cx, b.cy, Math.max(cam.s, 0.9), 0.4, 800);
 }
 
@@ -977,23 +959,23 @@ function drawCard() {
   $("#pP").textContent = (pct > 0 && pct < 10 ? pct.toFixed(1) : Math.round(pct)) + "%";
   $("#pRing").style.strokeDashoffset = 169.6 * (1 - n / B.length);
   $("#pRank").textContent = rank;
-  $("#pNext").textContent = next ? `До «${next[1]}»: ещё ${next[0] - n}` : "Вся Леонида пройдена!";
+  $("#pNext").textContent = next ? `${next[0] - n} more to “${next[1]}”` : "All of Leonida done!";
   if (!selB) {
-    $("#pCard").innerHTML = `<div class="pActs"><button class="bigBtn press" id="nearBtn">◎ Ближайший дом</button><button class="ghost press" id="zonesBtn">Районы</button></div>
-      <div class="legend"><span><i style="background:#ff5fa2"></i>можно войти</span><span><i style="background:#35e08a"></i>вы тут были</span></div>`;
+    $("#pCard").innerHTML = `<div class="pActs"><button class="bigBtn press" id="nearBtn">◎ Nearest building</button><button class="ghost press" id="zonesBtn">Districts</button></div>
+      <div class="legend"><span><i style="background:#ff5fa2"></i>enterable</span><span><i style="background:#35e08a"></i>visited</span></div>`;
     $("#nearBtn").onclick = () => goNext(null);
     $("#zonesBtn").onclick = openZones;
     return;
   }
   const v = visited.has(selB.key), z = Z[selB.zone];
   $("#pCard").innerHTML = `<div class="bcard">
-    <div class="kick">${esc(z.name)} · ${zDone(z)}/${z.list.length} в районе</div>
-    <h3>${selB.name ? esc(selB.name) : "Дом без названия"}</h3>
-    <div class="mt">Можно войти · площадь ≈ ${selB.area.toLocaleString("ru-RU")} м²</div>
+    <div class="kick">${esc(z.name)} · ${zDone(z)}/${z.list.length} in district</div>
+    <h3>${selB.name ? esc(selB.name) : "Unnamed building"}</h3>
+    <div class="mt">Enterable · area ≈ ${selB.area.toLocaleString("en-US")} m²</div>
     <div class="acts">
-      <button class="bigBtn press ${v ? "done" : ""}" id="markBtn">${v ? "✓ Был · убрать" : "Я тут был"}</button>
-      <button class="ghost press" id="nextBtn">Дальше →</button>
-      <button class="ghost press" id="unsel" aria-label="Закрыть">✕</button>
+      <button class="bigBtn press ${v ? "done" : ""}" id="markBtn">${v ? "✓ Visited · undo" : "I've been here"}</button>
+      <button class="ghost press" id="nextBtn">Next →</button>
+      <button class="ghost press" id="unsel" aria-label="Close">✕</button>
     </div></div>`;
   $("#markBtn").onclick = () => mark(selB);
   $("#nextBtn").onclick = () => goNext(selB);
@@ -1008,9 +990,9 @@ function mark(b) {
     buzz([12, 50, 20]);
     const z = Z[b.zone], after = rankOf(visited.size)[1];
     const r = $("#markBtn").getBoundingClientRect();
-    if (zDone(z) === z.list.length) { confetti(innerWidth / 2, innerHeight * 0.35, 160); toast(`Район ${z.name} закрыт! 🎉`, true); }
-    else if (after !== before) { confetti(innerWidth / 2, innerHeight * 0.35, 160); toast(`Новое звание: ${after} ★`, true); }
-    else { confetti(r.left + r.width / 2, r.top, 40); toast(`+1 · ${visited.size} из ${B.length}`); }
+    if (zDone(z) === z.list.length) { confetti(innerWidth / 2, innerHeight * 0.35, 160); toast(`${z.name} complete! 🎉`, true); }
+    else if (after !== before) { confetti(innerWidth / 2, innerHeight * 0.35, 160); toast(`New rank: ${after} ★`, true); }
+    else { confetti(r.left + r.width / 2, r.top, 40); toast(`+1 · ${visited.size} of ${B.length}`); }
   } else buzz();
   drawCard(); drawBuildings();
 }
@@ -1049,9 +1031,9 @@ function openZones() {
   const n = visited.size;
   const zs = [...Z].sort((a, b) => zDone(b) / b.list.length - zDone(a) / a.list.length || b.list.length - a.list.length);
   $("#zonesSheet").innerHTML = `
-    <div class="zsHead"><h2>Прогресс</h2><button class="xbtn glass" style="position:static" id="zsClose">✕</button></div>
-    <div class="ranks">${RANKS.slice(1).map(([t, r]) => `<div class="rank ${n >= t ? "got" : ""}"><b>${r}</b><small>${t} домов</small></div>`).join("")}</div>
-    <div class="sect" style="padding-left:4px">Районы <span>${Z.filter((z) => zDone(z) === z.list.length).length} из ${Z.length} закрыто</span></div>
+    <div class="zsHead"><h2>Progress</h2><button class="xbtn glass" style="position:static" id="zsClose">✕</button></div>
+    <div class="ranks">${RANKS.slice(1).map(([t, r]) => `<div class="rank ${n >= t ? "got" : ""}"><b>${r}</b><small>${t} buildings</small></div>`).join("")}</div>
+    <div class="sect" style="padding-left:4px">Districts <span>${Z.filter((z) => zDone(z) === z.list.length).length} of ${Z.length} complete</span></div>
     ${zs.map((z, i) => { const d = zDone(z); return `<button class="zl ${d === z.list.length ? "full" : ""}" data-z="${Z.indexOf(z)}" style="animation-delay:${Math.min(i, 12) * 25}ms">
       <span class="m"><b>${esc(z.name)}</b><span class="bar2"><i style="width:${(d / z.list.length) * 100}%"></i></span></span><span class="n">${d}/${z.list.length}</span></button>`; }).join("")}`;
   $("#zonesSheet").classList.add("open");
