@@ -63,7 +63,7 @@
   @keyframes rise { from { transform: translateY(18%); opacity: 0; } to { transform: none; opacity: 1; } }
 
   /* ============ КАРТА ============ */
-  #map { position: fixed; inset: 0; overflow: hidden; touch-action: none; background: #2f90b0; } /* цвет моря на игровой карте */
+  #map { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100lvh; min-height: 100%; overflow: hidden; touch-action: none; background: #2f90b0; } /* цвет моря на игровой карте */
   /* Карта рисуется на холсте размером с экран (так не тратится память телефона), метки — поверх */
   #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #world { position: absolute; inset: 0; pointer-events: none; z-index: 1; --inv: 1; }
@@ -89,16 +89,6 @@
   .pin.sel .tagl { background: #fff; color: #14111d; }
   .pin.dim { opacity: .2; pointer-events: none; }
   @keyframes ring { from { transform: scale(1); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
-
-  /* ============ ВЕРХ ============ */
-  .top { position: fixed; left: 0; right: 0; top: 0; z-index: 20; padding: calc(var(--top) + 10px) 14px 0; display: flex; gap: 10px; pointer-events: none; }
-  .top > * { pointer-events: auto; }
-  .searchBtn { flex: 1; min-width: 0; height: 50px; border-radius: 25px; display: flex; align-items: center; gap: 10px; padding: 0 18px; color: var(--muted); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
-  .searchBtn .logo { font-family: var(--display); font-size: 21px; line-height: 1; }
-  .searchBtn .sep { width: 1px; height: 18px; background: rgba(255,255,255,.15); }
-  .searchBtn svg { flex: none; }
-  .searchBtn .q { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .roundBtn { width: 50px; height: 50px; flex: none; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 
   /* ============ КАРТОЧКИ САЛОНОВ ВНИЗУ ============ */
   #rail { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding-bottom: calc(var(--bot) + 14px); transition: transform .6s var(--ease), opacity .4s; }
@@ -211,36 +201,8 @@
   .vtop > * { pointer-events: auto; }
   .vcount { font-weight: 700; font-size: 13px; padding: 10px 14px; border-radius: 999px; }
 
-  /* ============ ПОИСК ============ */
-  #search { position: fixed; inset: 0; z-index: 40; background: rgba(11,10,16,.92); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-    opacity: 0; pointer-events: none; transition: opacity .3s var(--ease); display: flex; flex-direction: column; }
-  #search.open { opacity: 1; pointer-events: auto; }
-  .sbar { display: flex; gap: 10px; align-items: center; padding: calc(var(--top) + 10px) 14px 6px; }
-  .sbar label { flex: 1; display: flex; align-items: center; gap: 10px; height: 50px; border-radius: 25px; padding: 0 18px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); }
-  .sbar label:focus-within { border-color: var(--pink); }
-  .sbar input { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 16px; outline: none; }
-  .sbar > button { color: var(--pink); font-weight: 700; padding: 0 4px; }
-  #results { flex: 1; overflow-y: auto; padding: 0 0 calc(var(--bot) + 20px); }
-  #results .sect { padding-left: 20px; }
-  .sugg { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px; }
-  .sugg button { padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,.07); font-size: 13.5px; font-weight: 600; }
-  .ri { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 8px 18px; animation: up .4s var(--ease) both; }
-  .ri:active { background: rgba(255,255,255,.05); }
-  .ri .sk { width: 64px; flex: none; border-radius: 12px; }
-  .ri .m { flex: 1; min-width: 0; }
-  .ri b { display: block; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ri small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ri .pr { color: var(--teal); font-weight: 800; font-size: 13px; }
-  .shops { padding: 0 12px; }
-  .shops button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 8px; text-align: left; border-radius: 14px; }
-  .shops button:active { background: rgba(255,255,255,.05); }
-  .shops .n { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); font-family: var(--display); font-size: 13px; }
-  .shops .m { flex: 1; min-width: 0; }
-  .shops b { display: block; font-size: 14.5px; }
-  .shops small { color: var(--muted); font-size: 12px; }
-
   /* ============ ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ ============ */
-  .modeSw { position: fixed; z-index: 20; top: calc(var(--top) + 70px); left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: 1fr 1fr;
+  .modeSw { position: fixed; z-index: 20; top: calc(var(--top) + 12px); left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: 1fr 1fr;
     width: 250px; padding: 4px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
   .modeSw button { position: relative; z-index: 1; height: 34px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #d6cce6; transition: color .3s; }
   .modeSw button.on { color: #2a0b1f; }
@@ -352,7 +314,7 @@
   .cIn p { margin: 0 0 24px; color: rgba(255,255,255,.7); font-size: 14px; }
   .cIn .bigBtn { width: 100%; }
   #fx { position: fixed; inset: 0; z-index: 70; pointer-events: none; width: 100%; height: 100%; }
-  .toast { position: fixed; left: 50%; top: calc(var(--top) + 122px); z-index: 60; transform: translate(-50%, -10px); opacity: 0; padding: 10px 16px; border-radius: 999px;
+  .toast { position: fixed; left: 50%; top: calc(var(--top) + 68px); z-index: 60; transform: translate(-50%, -10px); opacity: 0; padding: 10px 16px; border-radius: 999px;
     background: #35e08a; color: #06281a; font-weight: 800; font-size: 13.5px; transition: all .4s var(--ease); pointer-events: none; white-space: nowrap; }
   .toast.big { padding: 14px 22px; font-size: 16px; background: var(--sunset); color: #2a0b1f; box-shadow: 0 14px 40px rgba(255,95,162,.5); }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
@@ -383,14 +345,6 @@
 <div id="map"><canvas id="cv"></canvas><div id="world"></div></div>
 <div id="grade"></div>
 
-<div class="top">
-  <button class="searchBtn glass press" id="openSearch">
-    <span class="logo grad">INK</span><span class="sep"></span>
-    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <span class="q" id="qHint">Search tattoos or places</span>
-  </button>
-  <button class="roundBtn glass press" id="homeBtn" aria-label="Whole map"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-</div>
 
 <div class="modeSw glass" id="modeSw"><span class="knob"></span><button data-m="tattoo" class="on">Tattoo shops</button><button data-m="places">Places visited</button></div>
 
@@ -423,18 +377,10 @@
   <div class="vtrack" id="vtrack"></div>
 </div>
 
-<div id="search">
-  <div class="sbar">
-    <label><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#9d95ad" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Skull, Rose, Dragon…" autocomplete="off" enterkeyhint="search"></label>
-    <button id="closeSearch">Cancel</button>
-  </div>
-  <div id="results"></div>
-</div>
 
-<script src="tattoos.js?v=10"></script>
-<script src="places.js?v=10"></script>
-<script src="data.js?v=10"></script>
+<script src="tattoos.js?v=11"></script>
+<script src="places.js?v=11"></script>
+<script src="data.js?v=11"></script>
 <script>
 ZONES["?"] = "Body part unknown";
 const $ = (s) => document.querySelector(s);
@@ -585,16 +531,18 @@ function requestDraw() { if (!drawQueued) { drawQueued = true; requestAnimationF
 function draw() {
   drawQueued = false;
   const dpr = Math.min(devicePixelRatio || 1, 3);
-  if (cv.width !== Math.round(innerWidth * dpr) || cv.height !== Math.round(innerHeight * dpr)) { cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); }
+  // размер холста = размер блока карты (на iPhone в полноэкранном режиме он выше, чем innerHeight — иначе снизу чёрная полоса)
+  const VW = cv.clientWidth || innerWidth, VH = Math.max(cv.clientHeight, innerHeight);
+  if (cv.width !== Math.round(VW * dpr) || cv.height !== Math.round(VH * dpr)) { cv.width = Math.round(VW * dpr); cv.height = Math.round(VH * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = "#2f90b0"; ctx.fillRect(0, 0, innerWidth, innerHeight); // море
+  ctx.fillStyle = "#2f90b0"; ctx.fillRect(0, 0, VW, VH); // море
   ctx.imageSmoothingQuality = "high";
   const z = Math.max(2, Math.min(5, 5 + Math.ceil(Math.log2(cam.s * dpr) - 0.25)));
   // слои снизу вверх: подложка, на зум грубее (нет «дыр» при смене зума), нужный зум
   [...new Set([2, Math.max(2, z - 1), z])].forEach((zz) => {
     const size = 256 * 2 ** (5 - zz), sz = size * cam.s;
     const x0 = Math.floor((-cam.x / cam.s + TILE_ORIGIN[0]) / size), x1 = Math.floor(((innerWidth - cam.x) / cam.s + TILE_ORIGIN[0]) / size);
-    const y0 = Math.floor((-cam.y / cam.s + TILE_ORIGIN[1]) / size), y1 = Math.floor(((innerHeight - cam.y) / cam.s + TILE_ORIGIN[1]) / size);
+    const y0 = Math.floor((-cam.y / cam.s + TILE_ORIGIN[1]) / size), y1 = Math.floor(((VH - cam.y) / cam.s + TILE_ORIGIN[1]) / size);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       if (!HAS[zz].has(`${y}-${x}`)) continue;
       const im = getTile(zz, y, x);
@@ -666,7 +614,6 @@ function focusShop(s, scrollRail) {
   flyTo(s.x, s.y, Math.max(cam.s, 0.12), 0.36);
   if (scrollRail) scrollRailTo(s, true);
 }
-$("#homeBtn").onclick = () => { buzz(); closeSheet(); home(); };
 
 /* =====================================================================
    ШТОРКА САЛОНА
@@ -820,63 +767,7 @@ $("#closeViewer").onclick = () => viewer.classList.remove("open");
   });
 })();
 
-/* =====================================================================
-   ПОИСК ПО ВСЕМ САЛОНАМ
-   ===================================================================== */
-const search = $("#search"), q = $("#q"), results = $("#results");
-const TOTAL = SHOPS.reduce((n, s) => n + s.tattoos.length, 0);
-$("#qHint").textContent = "Search tattoos or places";
-$("#openSearch").onclick = () => { buzz(); search.classList.add("open"); drawResults(); setTimeout(() => q.focus(), 60); };
-$("#closeSearch").onclick = () => { search.classList.remove("open"); q.value = ""; q.blur(); dimPins(""); };
-q.addEventListener("input", drawResults);
-
-function drawResults() {
-  const v = q.value.trim().toLowerCase();
-  dimPins(v);
-  if (!v) {
-    const ideas = ["Skull", "Rose", "Tiger", "Dragon", "Snake", "Butterfly", "Heart", "Vice", "Mermaid", "Dice"];
-    results.innerHTML = `<div class="sect">Popular</div><div class="sugg">${ideas.map((w) => `<button>${w}</button>`).join("")}</div>
-      <div class="sect">All shops</div>
-      <div class="shops">${SHOPS.map((s) => `<button data-shop="${s.id}"><span class="n">${+s.num}</span><span class="m"><b>${esc(s.name)}</b><small>${esc(s.area.split(",")[0])} · ${esc(s.style.split(" (")[0])}</small></span><small>${s.tattoos.length}</small></button>`).join("")}</div>`;
-    results.querySelectorAll(".sugg button").forEach((b) => (b.onclick = () => { q.value = b.textContent; drawResults(); }));
-    results.querySelectorAll(".shops button").forEach((b) => (b.onclick = () => { search.classList.remove("open"); openShop(SHOPS.find((s) => s.id === b.dataset.shop)); }));
-    return;
-  }
-  // Одинаковые стандартные тату продаются в нескольких салонах — группируем
-  const map = new Map();
-  SHOPS.forEach((s) => {
-    const shopHit = (s.name + " " + s.area + " " + s.style).toLowerCase().includes(v);
-    s.tattoos.forEach((t) => {
-      if (!shopHit && !t.name.toLowerCase().includes(v)) return;
-      const k = t.who + t.name;
-      if (!map.has(k)) map.set(k, { t, shops: [] });
-      map.get(k).shops.push(s);
-    });
-  });
-  const hits = [...map.values()].sort((a, b) => !!b.t.img - !!a.t.img);
-  const shown = hits.slice(0, 160);
-  // Дома, в которые можно войти, — по названию из GTADB
-  const places = B.filter((b) => b.name && (b.name + " " + b.district).toLowerCase().includes(v)).slice(0, 12);
-  results.innerHTML = (places.length ? `<div class="sect">Places <span>${places.length}</span></div>` + places.map((b) => `
-    <button class="ri" data-b="${b.id}"><span class="sq ${visited.has(b.key) ? "v" : ""}">${visited.has(b.key) ? "✓" : "🏠"}</span>
-      <span class="m"><b>${esc(b.name)}</b><small>${esc(b.district)}</small><small>${visited.has(b.key) ? "Visited" : "Enterable"}</small></span></button>`).join("") : "") +
-    `<div class="sect">Tattoos <span>${hits.length}</span></div>` + shown.map(({ t, shops }, i) => `
-    <button class="ri" data-i="${i}" style="animation-delay:${Math.min(i, 10) * 25}ms">
-      ${sketch(t)}
-      <span class="m"><b>${esc(t.name)}</b><small>${whoName(t.who)} · ${ZONES[t.zone]}</small><small>${shops.length > 1 ? `${shops.length} shops: ${esc(shops.map((s) => s.name.replace(/^The /, "").split(" ")[0]).join(", "))}` : esc(shops[0].name)}</small></span>
-      <span class="pr">${t.price ? fmt(t.price) : ""}</span>
-    </button>`).join("");
-  results.querySelectorAll(".ri[data-i]").forEach((b) => (b.onclick = () => { buzz(); q.blur(); openViewer(shown.map((h) => [h.t, h.shops[0]]), +b.dataset.i); }));
-  results.querySelectorAll(".ri[data-b]").forEach((el) => (el.onclick = () => {
-    buzz(); q.blur(); $("#closeSearch").click();
-    const b = B.find((x) => x.id === +el.dataset.b);
-    setMode("places"); selectBuilding(b, false); flyTo(b.cx, b.cy, 1, 0.42, 1100);
-  }));
-}
-function dimPins(v) {
-  SHOPS.forEach((s) => s.pin.classList.toggle("dim", !!v && !s.tattoos.some((t) => t.name.toLowerCase().includes(v)) && !(s.name + s.area + s.style).toLowerCase().includes(v)));
-}
-
+// Титры источников и лицензий (внизу шторки салона)
 function credits() {
   return `<div class="credits">Map & buildings: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB</a> — GTA VI Map Tiles and GTA VI Landmarks Data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changes: land tiles only; enterable (dark blue) buildings detected automatically by color. Game © Rockstar Games.<br>
     Tattoo sketches are cropped from HowToVideoGame menu screenshots and upscaled ×4 with Real-ESRGAN; other images from vice.city and GTA Playbook — © their owners / Rockstar Games. Some data — <a href="https://meowdb.com/gta6/tattoos" target="_blank" rel="noopener">NiaDB (meowdb.com)</a>.<br>
@@ -1013,7 +904,7 @@ const drawBuildings = () => requestDraw();
 const bursts = []; // вспышки при отметке дома: {b, t0}
 function drawMarks() {
   if (mode !== "places") return;
-  const S = cam.s, X = cam.x, Y = cam.y, W = innerWidth, H = innerHeight;
+  const S = cam.s, X = cam.x, Y = cam.y, W = innerWidth, H = Math.max(cv.clientHeight, innerHeight);
   const onScreen = (b) => b.box[2] * S + X > -20 && b.box[0] * S + X < W + 20 && b.box[3] * S + Y > -20 && b.box[1] * S + Y < H + 20;
   const path = (b) => { ctx.beginPath(); b.pts.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](x * S + X, y * S + Y)); ctx.closePath(); };
   ctx.lineJoin = "round";
@@ -1056,7 +947,7 @@ function drawMarks() {
         const w2 = ctx.measureText(full ? "✓ DONE" : t2).width; ctx.font = "800 11px Inter, sans-serif";
         const w = w1 + w2 + 32, h = 32; // название + счётчик + отступы
         const x = z.cx * S + X - w / 2, y = z.cy * S + Y - h / 2;
-        if (x < 0 || y < 118 || x + w > W || y + h > H - 250) return;
+        if (x < 0 || y < 64 || x + w > W || y + h > innerHeight - 250) return;
         if (taken.some((r) => x < r[0] + r[2] + 4 && x + w + 4 > r[0] && y < r[1] + r[3] + 4 && y + h + 4 > r[1])) return;
         taken.push([x, y, w, h]);
         ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 10) : ctx.rect(x, y, w, h);
